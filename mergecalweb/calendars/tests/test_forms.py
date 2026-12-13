@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 
 import pytest
@@ -347,6 +348,43 @@ class TestSourceForm:
 
         assert not form.is_valid()
         assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+
+    def test_google_calendar_page_with_an_id_we_cannot_read_raises_an_alert(
+        self,
+        calendar,
+        http,
+        caplog,
+    ):
+        page_url = "https://calendar.google.com/calendar/u/0?cid=c2VjcmV0LXRva2Vu&x=1"
+        form = SourceForm(data=source_data(url=page_url), calendar=calendar)
+
+        with caplog.at_level("WARNING", logger="mergecalweb.calendars.forms"):
+            assert not form.is_valid()
+
+        assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+        [record] = caplog.records
+        assert record.levelname == "ERROR"
+        assert record.host == "calendar.google.com"
+        assert record.id_source == "cid"
+        assert record.query_keys == ["cid", "x"]
+        assert record.exc_info
+        assert "c2VjcmV0LXRva2Vu" not in str(vars(record))
+        assert "c2VjcmV0LXRva2Vu" not in logging.Formatter().format(record)
+
+    def test_google_calendar_page_without_an_id_only_warns(
+        self,
+        calendar,
+        http,
+        caplog,
+    ):
+        page_url = "https://calendar.google.com/calendar/u/0/r/week"
+        form = SourceForm(data=source_data(url=page_url), calendar=calendar)
+
+        with caplog.at_level("WARNING", logger="mergecalweb.calendars.forms"):
+            assert not form.is_valid()
+
+        [record] = caplog.records
+        assert record.levelname == "WARNING"
 
     def test_google_secret_address_is_fetched_as_written(
         self,
