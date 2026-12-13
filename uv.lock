@@ -868,15 +868,14 @@ wheels = [
 
 [[package]]
 name = "django-tz-detect"
-version = "0.5.0"
+version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
-    { name = "pytz" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/db/3e/75b2c2f7005d095cc23bc74a250cd2c3ff1aff232cc35dbb7e4f30084cc4/django-tz-detect-0.5.0.tar.gz", hash = "sha256:b804c562ecd6e1c2a303cc9a88e5ad18df053b07f15453d67984f3f34b038de4", size = 11325, upload-time = "2024-03-19T12:03:26.387Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a3/8c/dff908cc8b03f8c91d82560bde80311b497bf0ec5defcf7bddf344874851/django_tz_detect-0.7.3.tar.gz", hash = "sha256:301ed798bd060c95c8635dd00fc8dec5bd3065a945b7b1f6411e5d358f931909", size = 18320, upload-time = "2026-12-02T12:07:22.641Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/e5/3877abeca4bb1a1fa73d040f89e6560e40206b02eb43cef9fab4efa8682b/django_tz_detect-0.5.0-py3-none-any.whl", hash = "sha256:4dd6e5e4080c2257a205545134f252e51e2c58225de362dc8f05328c88599237", size = 11680, upload-time = "2024-03-19T12:03:24.839Z" },
+    { url = "https://files.pythonhosted.org/packages/50/56/06300ed0829b21e312cfc2653d824a87e651a38f78166867be0a2d5db7fb/django_tz_detect-0.7.3-py3-none-any.whl", hash = "sha256:1edb8a92c3a268aef4491ad734eefbbe05d6a606cb1c6b55809b9016c9c7ac60", size = 14772, upload-time = "2026-12-02T12:07:21.451Z" },
 ]
 
 [[package]]
@@ -1366,7 +1365,7 @@ requires-dist = [
     { name = "django-social-share", specifier = "==2.3.0" },
     { name = "django-storages", extras = ["s3"], specifier = "==1.14.6" },
     { name = "django-taggit", specifier = "==7.0.0" },
-    { name = "django-tz-detect", specifier = "==0.5.0" },
+    { name = "django-tz-detect", specifier = "==0.7.3" },
     { name = "gunicorn", specifier = "==27.0.1" },
     { name = "hiredis", specifier = "==3.5.0" },
     { name = "icalendar", specifier = "==7.3.3" },
@@ -1763,15 +1762,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/21/25/5473e46b179f8e8b4ad3aeeb36773d1701b7770eaf5e5bc2025c7303b598/python_json_logger-4.2.0.tar.gz", hash = "sha256:e371ebe22ec01e289850102091a2b1f6fc9e655c7f1f5f29073936756c290afa", size = 18211, upload-time = "2026-08-15T11:36:38.232Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/dc/55/6467fde553886cb293e41538f3a8b4e4fd4688c6df242cf982162d8367fb/python_json_logger-4.2.0-py3-none-any.whl", hash = "sha256:158a52126fcd6869e09574d2b66272666f3dc8f468c62637ef9a1fa883719cb9", size = 14988, upload-time = "2026-08-15T11:36:36.821Z" },
-]
-
-[[package]]
-name = "pytz"
-version = "2026.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/b0/168030b0bfcc334cf09fa3313afdb888d892c8a0027324683d1de0ec277e/pytz-2026.6.tar.gz", hash = "sha256:3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284", size = 318520, upload-time = "2026-10-29T09:05:47.011Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl", hash = "sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3", size = 506321, upload-time = "2026-10-29T09:05:45.14Z" },
 ]
 
 [[package]]
