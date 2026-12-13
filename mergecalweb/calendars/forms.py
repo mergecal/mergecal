@@ -4,6 +4,7 @@ from crispy_forms.layout import HTML
 from crispy_forms.layout import Field
 from crispy_forms.layout import Layout
 from crispy_forms.layout import Submit
+from django import forms
 from django.forms import ModelForm
 
 from .models import Calendar
@@ -60,9 +61,19 @@ class CalendarForm(ModelForm):
         return super().clean()
 
 
+class FeedURLField(forms.URLField):
+    def to_python(self, value: str | None) -> str:
+        url = super().to_python(value) or ""
+        scheme, separator, rest = url.partition("://")
+        if separator and scheme.lower() == "webcal":
+            return f"https://{rest}"
+        return url
+
+
 class SourceForm(ModelForm):
     class Meta:
         model = Source
+        field_classes = {"url": FeedURLField}
         fields = (
             "name",
             "url",

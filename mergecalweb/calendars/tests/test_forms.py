@@ -279,3 +279,10 @@ class TestSourceForm:
         assert form.errors["url"] == [
             "The specified MergeCal calendar does not exist.",
         ]
+
+    def test_webcal_link_is_saved_as_https(self, calendar, feed):
+        webcal_url = FEED_URL.replace("https://", "webcal://")
+        form = SourceForm(data=source_data(url=webcal_url), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == FEED_URL
