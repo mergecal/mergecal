@@ -113,7 +113,7 @@
           message: `${contentType} copied to clipboard`,
           tags: 'text-white bg-success',
         });
-      }).catch(err => {
+      }, err => {
         console.error('Failed to copy: ', err);
         createToast({
           message: `Failed to copy ${contentType}`,
