@@ -7,6 +7,8 @@ from django.urls import path
 from django.views import defaults as default_views
 from django.views.generic import TemplateView
 from django.views.generic.base import RedirectView
+from health_check.views import HealthCheckView
+from redis.asyncio import Redis
 
 from mergecalweb.billing.views import PricingTableView
 from mergecalweb.blog.sitemaps import BlogSitemap
@@ -98,8 +100,22 @@ urlpatterns = [
         name="django.contrib.sitemaps.views.sitemap",
     ),
     path("sentry-debug/", trigger_error, name="sentry-debug"),
-    # Health Check
-    path("ht/", include("health_check.urls")),
+    path(
+        "ht/",
+        HealthCheckView.as_view(
+            checks=[
+                "health_check.Cache",
+                "health_check.Database",
+                "health_check.Mail",
+                "health_check.Storage",
+                (
+                    "health_check.contrib.redis.Redis",
+                    {"client_factory": lambda: Redis.from_url(settings.REDIS_URL)},
+                ),
+            ],
+        ),
+        name="health_check",
+    ),
     # Media files
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
 ]
