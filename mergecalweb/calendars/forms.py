@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import parse_qs
 from urllib.parse import urlparse
 
 from crispy_forms.bootstrap import Div
@@ -12,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 
 from mergecalweb.calendars.google_links import GoogleCalendarIdNotFoundError
+from mergecalweb.calendars.google_links import UnreadableGoogleCalendarIdError
 from mergecalweb.calendars.google_links import google_calendar_feed_url
 from mergecalweb.core.logging_events import LogEvent
 
@@ -77,6 +79,21 @@ class FeedURLField(forms.URLField):
         url = super().to_python(value) or ""
         try:
             url = google_calendar_feed_url(url)
+        except UnreadableGoogleCalendarIdError as err:
+            logger.exception(
+                "Google Calendar link has an id we can't read",
+                extra={
+                    "event": LogEvent.VALIDATION,
+                    "validation_type": "ical-url",
+                    "status": "failed",
+                    "error_type": "google-calendar-unreadable-id",
+                    "host": urlparse(url).hostname,
+                    "id_source": err.id_source,
+                    "value_length": err.value_length,
+                    "query_keys": sorted(parse_qs(urlparse(url).query)),
+                },
+            )
+            raise ValidationError(GOOGLE_CALENDAR_LINK_MESSAGE) from None
         except GoogleCalendarIdNotFoundError:
             logger.warning(
                 "Source URL rejected (Google Calendar page link)",

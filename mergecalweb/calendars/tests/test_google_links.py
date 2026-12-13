@@ -3,6 +3,7 @@ import base64
 import pytest
 
 from mergecalweb.calendars.google_links import GoogleCalendarIdNotFoundError
+from mergecalweb.calendars.google_links import UnreadableGoogleCalendarIdError
 from mergecalweb.calendars.google_links import google_calendar_feed_url
 from mergecalweb.calendars.google_links import is_google_calendar_url
 
@@ -55,16 +56,38 @@ def test_feed_and_other_urls_are_left_alone(url):
     [
         "https://calendar.google.com/calendar/u/0",
         "https://calendar.google.com/calendar/u/0/r/week",
-        "https://calendar.google.com/calendar/u/0?cid=bm90LWFuLWlk",
-        "https://calendar.google.com/calendar/u/0/r/settings/calendar/bm90LWFuLWlk",
-        "https://calendar.google.com/calendar/embed?src=not-an-id",
-        "https://calendar.google.com/calendar/u/0?cid=a",
-        "https://calendar.google.com/calendar/u/0?cid=abc",
+        "https://calendar.google.com/calendar/embed?ctz=America%2FNew_York",
     ],
 )
 def test_page_links_without_a_calendar_id_are_refused(url):
     with pytest.raises(GoogleCalendarIdNotFoundError):
         google_calendar_feed_url(url)
+
+
+@pytest.mark.parametrize(
+    ("url", "id_source", "value_length"),
+    [
+        ("https://calendar.google.com/calendar/u/0?cid=bm90LWFuLWlk", "cid", 12),
+        ("https://calendar.google.com/calendar/u/0?cid=a", "cid", 1),
+        ("https://calendar.google.com/calendar/u/0?cid=abc", "cid", 3),
+        (
+            "https://calendar.google.com/calendar/u/0/r/settings/calendar/bm90LWFuLWlk",
+            "settings",
+            12,
+        ),
+        ("https://calendar.google.com/calendar/embed?src=not-an-id", "src", 9),
+    ],
+)
+def test_page_links_with_an_id_we_cannot_read_say_where_it_was(
+    url,
+    id_source,
+    value_length,
+):
+    with pytest.raises(UnreadableGoogleCalendarIdError) as raised:
+        google_calendar_feed_url(url)
+
+    assert raised.value.id_source == id_source
+    assert raised.value.value_length == value_length
 
 
 @pytest.mark.parametrize(
