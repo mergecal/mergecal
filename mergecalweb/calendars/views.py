@@ -204,6 +204,7 @@ class SourceAddView(LoginRequiredMixin, CreateView):
         form.instance.calendar.uuid = self.kwargs["uuid"]
         messages.success(self.request, "Source added successfully.")
         user = self.request.user
+        response = super().form_valid(form)
         source = form.instance
         logger.info(
             "User added source to calendar",
@@ -214,12 +215,12 @@ class SourceAddView(LoginRequiredMixin, CreateView):
                 "email": user.email,
                 "calendar_uuid": self.calendar.uuid,
                 "calendar_name": self.calendar.name,
+                "source_id": source.pk,
                 "source_name": source.name,
-                "source_url": source.url,
                 "user_tier": user.subscription_tier,
             },
         )
-        return super().form_valid(form)
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -276,7 +277,6 @@ class SourceEditView(LoginRequiredMixin, UpdateView):
                 "calendar_name": source.calendar.name,
                 "source_id": source.pk,
                 "source_name": source.name,
-                "source_url": source.url,
                 "user_tier": user.subscription_tier,
             },
         )
@@ -307,7 +307,6 @@ def source_delete(request, pk):
             "calendar_name": source.calendar.name,
             "source_id": source.pk,
             "source_name": source.name,
-            "source_url": source.url,
             "user_tier": user.subscription_tier,
         },
     )

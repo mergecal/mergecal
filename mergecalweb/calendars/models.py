@@ -4,6 +4,7 @@ import typing
 import uuid
 import zoneinfo
 from urllib.parse import urlencode
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -37,7 +38,8 @@ MAX_ERROR_MESSAGE_LENGTH = 200  # Maximum length for error messages shown to use
 
 
 def validate_ical_url(url):
-    logger.debug("Validating iCal URL: %s", url)
+    host = urlparse(url).hostname
+    logger.debug("Validating iCal URL: host=%s", host)
 
     if is_local_url(url):
         calendar_uuid = parse_calendar_uuid(url)
@@ -52,7 +54,7 @@ def validate_ical_url(url):
                         "status": "failed",
                         "error_type": "local-not-found",
                         "calendar_uuid": calendar_uuid,
-                        "url": url,
+                        "host": host,
                     },
                 )
                 raise ValidationError(msg)
@@ -64,7 +66,7 @@ def validate_ical_url(url):
 
     # if url is meetup.com, skip validation
     if is_meetup_url(url):
-        logger.debug("Skipping validation for Meetup URL: %s", url)
+        logger.debug("Skipping validation for Meetup URL: host=%s", host)
         return
 
     try:
@@ -85,7 +87,7 @@ def validate_ical_url(url):
                     "validation_type": "ical-url",
                     "status": "failed",
                     "error_type": "html-detected",
-                    "url": url,
+                    "host": host,
                     "response_preview": response[:MAX_ERROR_MESSAGE_LENGTH],
                 },
             )
@@ -100,7 +102,7 @@ def validate_ical_url(url):
                 "event": LogEvent.VALIDATION,
                 "validation_type": "ical-url",
                 "status": "success",
-                "url": url,
+                "host": host,
             },
         )
     except SourceFetchError as err:
@@ -114,7 +116,7 @@ def validate_ical_url(url):
                 "error_type": "fetch",
                 "fetch_error_type": type(err).__name__,
                 "cause_type": type(err.__cause__).__name__ if err.__cause__ else None,
-                "url": url,
+                "host": host,
             },
         )
         raise ValidationError(msg) from err
@@ -130,7 +132,7 @@ def validate_ical_url(url):
                     "validation_type": "ical-url",
                     "status": "failed",
                     "error_type": "html-detected",
-                    "url": url,
+                    "host": host,
                     "error_preview": err_str[:MAX_ERROR_MESSAGE_LENGTH],
                 },
             )
@@ -147,7 +149,7 @@ def validate_ical_url(url):
                     "validation_type": "ical-url",
                     "status": "failed",
                     "error_type": "parse",
-                    "url": url,
+                    "host": host,
                 },
             )
         raise ValidationError(msg) from err
@@ -397,9 +399,9 @@ class Source(TimeStampedModel):
 
     def clean(self):
         logger.debug(
-            "Validating source: name=%s, url=%s, calendar=%s, owner=%s, tier=%s, is_new=%s",
+            "Validating source: id=%s, name=%s, calendar=%s, owner=%s, tier=%s, is_new=%s",
+            self.pk,
             self.name,
-            self.url,
             self.calendar.name,
             self.calendar.owner.username,
             self.calendar.owner.subscription_tier,
@@ -453,7 +455,7 @@ class Source(TimeStampedModel):
                 raise ValidationError(msg)
 
         logger.debug(
-            "Source validation successful: name=%s, url=%s",
+            "Source validation successful: id=%s, name=%s",
+            self.pk,
             self.name,
-            self.url,
         )

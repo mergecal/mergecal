@@ -117,7 +117,7 @@ class SourceService:
                 self._process_local_source(processor.source_data)
             elif is_meetup_url(source.url):
                 try:
-                    logger.debug("Processing Meetup source: %s", source.url)
+                    logger.debug("Processing Meetup source: id=%s", source.pk)
                     calendar_data = processor.fetcher.fetch_calendar(
                         source.url,
                         timeout=per_source_timeout,
@@ -146,9 +146,9 @@ class SourceService:
         uuid = parse_calendar_uuid(source.url)
 
         logger.debug(
-            "Processing local source: source=%s, url=%s, parsed_uuid=%s",
+            "Processing local source: id=%s, name=%s, parsed_uuid=%s",
+            source.pk,
             source.name,
-            source.url,
             uuid,
         )
 
@@ -160,7 +160,6 @@ class SourceService:
                     "event": LogEvent.SOURCE_ERROR,
                     "error_type": "invalid-format",
                     "source_id": source.pk,
-                    "source_url": source.url,
                     "source_name": source.name,
                     "calendar_uuid": source.calendar.uuid,
                 },
@@ -175,7 +174,6 @@ class SourceService:
                     "event": LogEvent.SOURCE_ERROR,
                     "error_type": "circular-ref",
                     "source_id": source.pk,
-                    "source_url": source.url,
                     "source_name": source.name,
                     "calendar_uuid": source.calendar.uuid,
                     "nested_uuid": uuid,
@@ -192,7 +190,6 @@ class SourceService:
                     "event": LogEvent.SOURCE_ERROR,
                     "error_type": "not-found",
                     "source_id": source.pk,
-                    "source_url": source.url,
                     "source_name": source.name,
                     "calendar_uuid": source.calendar.uuid,
                     "nested_uuid": uuid,
@@ -253,7 +250,6 @@ class SourceService:
                     "status": "failed",
                     "source_type": "meetup",
                     "source_id": source.pk,
-                    "source_url": source.url,
                     "source_name": source.name,
                     "calendar_uuid": source.calendar.uuid,
                 },

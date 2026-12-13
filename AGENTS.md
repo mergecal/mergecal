@@ -30,7 +30,7 @@
   - ALWAYS: `extra={"event": LogEvent.CONSTANT, ...}` (import from `mergecalweb.core.logging_events`)
   - User context: `"user_id": user.pk, "email": user.email` - filter all actions by user
   - Calendar: `"calendar_uuid": calendar.uuid, "calendar_name": calendar.name`
-  - Source: `"source_id": source.pk, "source_url": source.url`
+  - Source: `"source_id": source.pk`. Never log a source URL (in `extra` or the message): feed URLs carry private tokens. Where only a URL is at hand, log `"host": urlparse(url).hostname`.
   - Many events use params for specificity: `"action": "created"`, `"status": "success"`, `"error_type": "timeout"`
   - Levels: `logger.info` (normal ops), `logger.warning` (expected failures), `logger.exception` (Sentry alerts)
   - Debug logs may skip event constant if internal/verbose
