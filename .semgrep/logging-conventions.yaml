@@ -13,6 +13,8 @@ rules:
         - "*.py"
       exclude:
         - "**/tests/**"
+        - "**/tests.py"
+        - "**/test_*.py"
         - "**/migrations/**"
     message: |
       Logging statement missing structured logging with 'event' parameter.

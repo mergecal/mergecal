@@ -187,6 +187,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "mergecalweb.core.request_context.RequestContextMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -304,10 +305,16 @@ LOGGING = {
             "json_ensure_ascii": False,
         },
     },
+    "filters": {
+        "request_context": {
+            "()": "mergecalweb.core.request_context.RequestContextFilter",
+        },
+    },
     "handlers": {
         "console": {
             "level": "DEBUG",
             "class": "rich.logging.RichHandler",
+            "filters": ["request_context"],
             "formatter": "json",
             "rich_tracebacks": True,
             "tracebacks_show_locals": True,

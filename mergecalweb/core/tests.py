@@ -1,6 +1,7 @@
 """Tests for core functionality."""
 
 import datetime
+import logging
 
 import pytest
 from django.core import mail
@@ -11,6 +12,8 @@ from mergecalweb.billing.emails import downgrade_subscription_email
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
 from mergecalweb.core.emails import send_email
+from mergecalweb.core.request_context import RequestContextFilter
+from mergecalweb.core.request_context import request_context
 from mergecalweb.users.models import User
 
 
@@ -177,3 +180,49 @@ class TestNavbarLinks:
         response = client.get(reverse("about"), HTTP_HOST="localhost")
 
         assert 'href="/pricing/"' in response.content.decode()
+
+
+def pricing_view_records(client, caplog, **headers):
+    caplog.handler.addFilter(RequestContextFilter())
+    with caplog.at_level("INFO", logger="mergecalweb.billing"):
+        client.get(reverse("pricing"), headers=headers)
+    return [r for r in caplog.records if r.name == "mergecalweb.billing.views"]
+
+
+@pytest.mark.django_db
+def test_logs_carry_the_railway_request_id(client, caplog):
+    [record] = pricing_view_records(client, caplog, **{"X-Railway-Request-Id": "req-1"})
+
+    assert record.request_id == "req-1"
+
+
+@pytest.mark.django_db
+def test_logs_get_a_request_id_without_railway(client, caplog):
+    [record] = pricing_view_records(client, caplog)
+
+    assert record.request_id
+
+
+@pytest.mark.django_db
+def test_logs_outside_a_request_have_no_request_id(caplog):
+    caplog.handler.addFilter(RequestContextFilter())
+
+    logging.getLogger("mergecalweb.test").warning("outside a request")
+
+    assert caplog.records[-1].request_id is None
+
+
+def test_filter_fills_user_id_without_overwriting_an_explicit_one(caplog):
+    caplog.handler.addFilter(RequestContextFilter())
+    context_user, explicit_user = 7, 99
+    token = request_context.set({"request_id": "req-2", "user_id": context_user})
+    try:
+        logger = logging.getLogger("mergecalweb.test")
+        logger.warning("implicit user")
+        logger.warning("explicit user", extra={"user_id": explicit_user})
+    finally:
+        request_context.reset(token)
+
+    implicit, explicit = caplog.records[-2:]
+    assert implicit.user_id == context_user
+    assert explicit.user_id == explicit_user
