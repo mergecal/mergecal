@@ -31,7 +31,7 @@ dependencies = [
     "django-social-share==2.3.0",
     "django-htmx-modal-forms==0.4.0",
     "django-htmx-messages==0.1.1",
-    "django-health-check==3.20.0",
+    "django-health-check==4.8.0",
     "stripe==10.4.0",
     "dj-stripe==2.9",
     "gunicorn==27.0.1",
