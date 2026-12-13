@@ -6,7 +6,7 @@ dependencies = [
     "Pillow==13.0.0",
     "argon2-cffi==25.1.0",
     "whitenoise==6.12.0",
-    "redis==5.2.1",
+    "redis==8.2.0",
     "hiredis==3.5.0",
     "celery==5.7.0",
     "django-celery-beat==2.9.0",
