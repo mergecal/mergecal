@@ -5,6 +5,7 @@ from django.contrib.sites.models import Site
 
 from mergecalweb.calendars.forms import CalendarForm
 from mergecalweb.calendars.forms import SourceForm
+from mergecalweb.calendars.models import GOOGLE_CALENDAR_LINK_MESSAGE
 from mergecalweb.calendars.models import TWELVE_HOURS_IN_SECONDS
 from mergecalweb.calendars.tests.factories import CalendarFactory
 from mergecalweb.calendars.tests.factories import SourceFactory
@@ -14,6 +15,14 @@ from mergecalweb.users.tests.factories import UserFactory
 pytestmark = pytest.mark.django_db
 
 FEED_URL = "https://feeds.example.org/basic.ics"
+GOOGLE_EMBED_URL = (
+    "https://calendar.google.com/calendar/embed"
+    "?src=example%40group.calendar.google.com&ctz=America%2FNew_York"
+)
+GOOGLE_PUBLIC_FEED_URL = (
+    "https://calendar.google.com/calendar/ical/"
+    "example%40group.calendar.google.com/public/basic.ics"
+)
 Tier = User.SubscriptionTier
 LOCKED_TIERS = [Tier.FREE, Tier.PERSONAL]
 PREMIUM_TIERS = [Tier.BUSINESS, Tier.SUPPORTER]
@@ -283,6 +292,72 @@ class TestSourceForm:
     def test_webcal_link_is_saved_as_https(self, calendar, feed):
         webcal_url = FEED_URL.replace("https://", "webcal://")
         form = SourceForm(data=source_data(url=webcal_url), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == FEED_URL
+
+    def test_google_calendar_page_link_is_saved_as_its_public_feed(
+        self,
+        calendar,
+        http,
+        test_calendars_dir,
+    ):
+        http.get(
+            GOOGLE_PUBLIC_FEED_URL,
+            body=(test_calendars_dir / "basic.ics").read_bytes(),
+        )
+        form = SourceForm(data=source_data(url=GOOGLE_EMBED_URL), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == GOOGLE_PUBLIC_FEED_URL
+
+    @pytest.mark.parametrize("status", [403, 404])
+    def test_private_google_calendar_asks_for_the_secret_address(
+        self,
+        calendar,
+        http,
+        status,
+    ):
+        http.get(GOOGLE_PUBLIC_FEED_URL, status=status)
+        form = SourceForm(data=source_data(url=GOOGLE_EMBED_URL), calendar=calendar)
+
+        assert not form.is_valid()
+        assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+
+    def test_google_calendar_page_without_an_id_is_rejected_without_fetching(
+        self,
+        calendar,
+        http,
+    ):
+        page_url = "https://calendar.google.com/calendar/u/0"
+        form = SourceForm(data=source_data(url=page_url), calendar=calendar)
+
+        assert not form.is_valid()
+        assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+
+    def test_google_secret_address_is_fetched_as_written(
+        self,
+        calendar,
+        http,
+        test_calendars_dir,
+    ):
+        private_feed_url = (
+            "https://calendar.google.com/calendar/ical/"
+            "example%40group.calendar.google.com/private-0123abcd/basic.ics"
+        )
+        http.get(private_feed_url, body=(test_calendars_dir / "basic.ics").read_bytes())
+        form = SourceForm(data=source_data(url=private_feed_url), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == private_feed_url
+
+    def test_add_to_google_calendar_link_is_saved_as_the_feed_it_adds(
+        self,
+        calendar,
+        feed,
+    ):
+        add_link = "https://calendar.google.com/calendar/r?cid=webcal://feeds.example.org/basic.ics"
+        form = SourceForm(data=source_data(url=add_link), calendar=calendar)
 
         assert form.is_valid(), form.errors
         assert form.save().url == FEED_URL
