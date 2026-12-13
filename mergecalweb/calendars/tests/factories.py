@@ -49,6 +49,8 @@ class SourceFactory(DjangoModelFactory):
         )
         meetup = factory.Trait(
             url=factory.LazyFunction(
-                lambda: f"https://www.meetup.com/{Faker('slug').generate()}/events/ical/",
+                lambda: (
+                    f"https://www.meetup.com/{Faker('slug').generate()}/events/ical/"
+                ),
             ),
         )

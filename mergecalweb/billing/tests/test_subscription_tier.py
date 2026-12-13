@@ -56,7 +56,7 @@ def prepare_subscription_event(
         User.SubscriptionTier.SUPPORTER,
     ],
 )
-def test_subscription_webhook_maps_product_to_tier(  # noqa: PLR0913
+def test_subscription_webhook_maps_product_to_tier(  # noqa: PLR0913, PLR0917
     http: responses.RequestsMock,
     send_stripe_webhook: Callable[[dict], HttpResponse],
     stripe_event: Callable[[str], dict],
@@ -82,7 +82,7 @@ def test_subscription_webhook_maps_product_to_tier(  # noqa: PLR0913
     "status",
     ["past_due", "unpaid", "canceled", "incomplete", "incomplete_expired"],
 )
-def test_subscription_webhook_with_lapsed_status_drops_to_free(  # noqa: PLR0913
+def test_subscription_webhook_with_lapsed_status_drops_to_free(  # noqa: PLR0913, PLR0917
     http: responses.RequestsMock,
     send_stripe_webhook: Callable[[dict], HttpResponse],
     stripe_event: Callable[[str], dict],
