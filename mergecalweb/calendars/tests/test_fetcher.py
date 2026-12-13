@@ -250,3 +250,15 @@ class TestCalendarFetcherPrivateAddresses:
             conn, _ = server.accept()
             with conn:
                 assert conn.recv(1024) == b""
+
+
+def test_fetching_logs_the_host_but_never_the_url(fetcher, http, caplog):
+    private_url = "https://feeds.example.test/private/s3cr3t-token/basic.ics"
+    http.get(private_url, body="BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n")
+
+    with caplog.at_level("DEBUG", logger="mergecalweb.calendars.fetching"):
+        fetcher.fetch_calendar(private_url)
+
+    logged = " ".join(str(vars(record)) for record in caplog.records)
+    assert "feeds.example.test" in logged
+    assert "s3cr3t-token" not in logged

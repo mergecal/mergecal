@@ -151,7 +151,7 @@ def fetch_and_create_meetup_calendar(meetup_url: str) -> Ical | None:
             extra={
                 "event": LogEvent.SOURCE_FETCH,
                 "status": "meetup-error",
-                "source_url": meetup_url,
+                "meetup_group": extract_meetup_group_name(meetup_url),
             },
         )
         return None
@@ -161,6 +161,6 @@ def fetch_and_create_meetup_calendar(meetup_url: str) -> Ical | None:
             extra={
                 "event": LogEvent.SOURCE_FETCH,
                 "status": "meetup-error",
-                "source_url": meetup_url,
+                "meetup_group": extract_meetup_group_name(meetup_url),
             },
         )

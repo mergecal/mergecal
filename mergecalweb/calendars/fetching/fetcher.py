@@ -88,6 +88,7 @@ class CalendarFetcher:
         Raises:
             SourceFetchError: If fetch fails and no stale cache available
         """
+        host = urlparse(url).hostname
         cache_key = source_data_cache_key(url)
         cached_data = cache.get(cache_key)
 
@@ -112,7 +113,7 @@ class CalendarFetcher:
                     extra={
                         "event": LogEvent.CALENDAR_FETCH,
                         "status": "cache-hit-fresh",
-                        "url": url[:200],
+                        "host": host,
                         "size_bytes": len(content),
                         "age_seconds": round(age_seconds, 2),
                     },
@@ -126,7 +127,7 @@ class CalendarFetcher:
                     extra={
                         "event": LogEvent.CALENDAR_FETCH,
                         "status": "cache-hit-stale",
-                        "url": url[:200],
+                        "host": host,
                         "age_seconds": round(age_seconds, 2),
                     },
                 )
@@ -139,7 +140,7 @@ class CalendarFetcher:
                         extra={
                             "event": LogEvent.CALENDAR_FETCH,
                             "status": "fetch-failed-using-stale",
-                            "url": url[:200],
+                            "host": host,
                             "error_type": type(e).__name__,
                             "cause_type": type(e.__cause__).__name__
                             if e.__cause__
@@ -159,7 +160,7 @@ class CalendarFetcher:
                 extra={
                     "event": LogEvent.CALENDAR_FETCH,
                     "status": "cache-expired",
-                    "url": url[:200],
+                    "host": host,
                     "age_seconds": round(age_seconds, 2),
                 },
             )
@@ -173,7 +174,7 @@ class CalendarFetcher:
             extra={
                 "event": LogEvent.CALENDAR_FETCH,
                 "status": "cache-miss",
-                "url": url[:200],
+                "host": host,
             },
         )
         fresh_content = self._fetch_from_remote(url, timeout)
@@ -202,6 +203,7 @@ class CalendarFetcher:
         # Get domain-specific configuration if available
         parsed_url = urlparse(url)
         domain = parsed_url.netloc
+        host = parsed_url.hostname
         domain_config = get_domain_config(domain)
 
         # Build headers with domain-specific overrides
@@ -225,7 +227,7 @@ class CalendarFetcher:
                 extra={
                     "event": LogEvent.CALENDAR_FETCH,
                     "status": "domain-config",
-                    "domain": domain,
+                    "host": host,
                     "has_custom_ua": "user_agent" in domain_config,
                     "has_custom_accept": "accept" in domain_config,
                 },
@@ -242,7 +244,7 @@ class CalendarFetcher:
                 extra={
                     "event": LogEvent.CALENDAR_FETCH,
                     "status": "line-endings-normalized",
-                    "url": url[:200],
+                    "host": host,
                 },
             )
 
@@ -252,7 +254,7 @@ class CalendarFetcher:
             extra={
                 "event": LogEvent.CALENDAR_FETCH,
                 "status": "success",
-                "url": url[:200],
+                "host": host,
                 "status_code": response.status_code,
                 "size_bytes": len(calendar_data),
                 "duration_seconds": round(fetch_duration, 2),
@@ -278,7 +280,6 @@ class CalendarFetcher:
             extra={
                 "event": LogEvent.CALENDAR_FETCH,
                 "status": "cached",
-                "cache_key": cache_key,
                 "ttl_seconds": MAX_STALE_AGE.total_seconds(),
                 "size_bytes": len(content),
             },
