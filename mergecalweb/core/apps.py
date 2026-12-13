@@ -12,5 +12,5 @@ class CoreConfig(AppConfig):
         if os.environ.get("DJANGO_SETTINGS_MODULE") == "config.settings.production":
             import posthog  # noqa: PLC0415
 
-            posthog.api_key = settings.POSTHOG_API_KEY
+            posthog.project_api_key = settings.POSTHOG_API_KEY
             posthog.host = "https://m.mergecal.org"
