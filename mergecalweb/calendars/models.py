@@ -15,7 +15,10 @@ from icalendar import Calendar as Ical
 
 from mergecalweb.calendars.fetch_error_messages import describe_fetch_error
 from mergecalweb.calendars.fetching import CalendarFetcher
+from mergecalweb.calendars.fetching.fetcher import BrokenSourceUrlError
+from mergecalweb.calendars.fetching.fetcher import SourceAccessDeniedError
 from mergecalweb.calendars.fetching.fetcher import SourceFetchError
+from mergecalweb.calendars.google_links import is_google_calendar_url
 from mergecalweb.calendars.meetup import is_meetup_url
 from mergecalweb.core.constants import SourceLimits
 from mergecalweb.core.logging_events import LogEvent
@@ -35,6 +38,12 @@ Ical.ignore_exceptions = True
 
 TWELVE_HOURS_IN_SECONDS = 43200
 MAX_ERROR_MESSAGE_LENGTH = 200  # Maximum length for error messages shown to users
+GOOGLE_CALENDAR_LINK_MESSAGE = (
+    "Google Calendar didn't share this calendar's events with MergeCal. "
+    'In Google Calendar, open this calendar\'s Settings, find "Integrate calendar", '
+    'copy the "Secret address in iCal format" (or the "Public address in iCal '
+    'format" if the calendar is public), and paste that link here.'
+)
 
 
 def validate_ical_url(url):
@@ -106,7 +115,12 @@ def validate_ical_url(url):
             },
         )
     except SourceFetchError as err:
-        msg = describe_fetch_error(err)
+        not_shared = isinstance(err, (SourceAccessDeniedError, BrokenSourceUrlError))
+        msg = (
+            GOOGLE_CALENDAR_LINK_MESSAGE
+            if not_shared and is_google_calendar_url(url)
+            else describe_fetch_error(err)
+        )
         logger.warning(
             "iCal URL validation failed (fetch error)",
             extra={
