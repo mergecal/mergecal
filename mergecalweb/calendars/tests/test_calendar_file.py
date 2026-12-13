@@ -110,3 +110,14 @@ def test_editing_calendar_rebuilds_merged_feed_without_refetching_sources(
 
     assert ICalendar.from_ical(response.content)["X-WR-CALNAME"] == "After"
     assert len(http.calls) == 1
+
+
+@pytest.mark.django_db
+def test_calendar_file_can_be_fetched_from_any_browser_origin(client: Client) -> None:
+    calendar = CalendarFactory()
+    url = reverse("calendars:calendar_file_ics", args=[calendar.uuid])
+
+    response = client.get(url, headers={"Origin": "https://signage.example.test"})
+
+    assert response.status_code == HTTPStatus.OK
+    assert response["Access-Control-Allow-Origin"] == "*"

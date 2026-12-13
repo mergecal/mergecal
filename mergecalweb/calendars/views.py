@@ -379,6 +379,7 @@ class CalendarFileView(View):
 
         cache_ttl = calendar.effective_update_frequency
         response["Cache-Control"] = f"public, max-age={cache_ttl}"
+        response["Access-Control-Allow-Origin"] = "*"
 
         request_duration = time.time() - start_time
         logger.info(
