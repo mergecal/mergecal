@@ -26,6 +26,8 @@ from typing import Any
 from cryptography.fernet import Fernet
 from cryptography.fernet import InvalidToken
 
+from mergecalweb.core.logging_events import LogEvent
+
 logger = logging.getLogger(__name__)
 
 # Encrypted domain configurations
@@ -55,14 +57,14 @@ def _decrypt_configs() -> dict[str, dict[str, Any]]:
     if not key:
         logger.warning(
             "CALENDAR_CONFIG_KEY not set, domain-specific configs unavailable",
-            extra={"event": "calendar_config_key_missing"},
+            extra={"event": LogEvent.DOMAIN_CONFIG, "status": "key-missing"},
         )
         return {}
 
     if not ENCRYPTED_CONFIGS:
         logger.debug(
             "No encrypted domain configs defined",
-            extra={"event": "calendar_config_empty"},
+            extra={"event": LogEvent.DOMAIN_CONFIG, "status": "empty"},
         )
         return {}
 
@@ -76,39 +78,48 @@ def _decrypt_configs() -> dict[str, dict[str, Any]]:
             domain = config.pop("domain")
             configs[domain] = config
             logger.debug(
-                "Loaded config for domain (index %d)",
-                i,
-                extra={"event": "calendar_config_loaded", "config_index": i},
+                "Loaded config for domain",
+                extra={
+                    "event": LogEvent.DOMAIN_CONFIG,
+                    "status": "loaded",
+                    "config_index": i,
+                },
             )
         except InvalidToken:
             logger.exception(
-                "Failed to decrypt config at index %d - invalid key",
-                i,
-                extra={"event": "calendar_config_decrypt_error", "config_index": i},
+                "Failed to decrypt domain config - invalid key",
+                extra={
+                    "event": LogEvent.DOMAIN_CONFIG,
+                    "status": "decrypt-error",
+                    "config_index": i,
+                },
             )
         except (json.JSONDecodeError, KeyError):
             logger.exception(
-                "Failed to parse config at index %d",
-                i,
+                "Failed to parse domain config",
                 extra={
-                    "event": "calendar_config_parse_error",
+                    "event": LogEvent.DOMAIN_CONFIG,
+                    "status": "parse-error",
                     "config_index": i,
                 },
             )
         except Exception:
             logger.exception(
-                "Unexpected error loading config at index %d",
-                i,
+                "Unexpected error loading domain config",
                 extra={
-                    "event": "calendar_config_error",
+                    "event": LogEvent.DOMAIN_CONFIG,
+                    "status": "error",
                     "config_index": i,
                 },
             )
 
     logger.info(
-        "Loaded %d domain-specific calendar configurations",
-        len(configs),
-        extra={"event": "calendar_configs_loaded", "count": len(configs)},
+        "Loaded domain-specific calendar configurations",
+        extra={
+            "event": LogEvent.DOMAIN_CONFIG,
+            "status": "all-loaded",
+            "count": len(configs),
+        },
     )
     return configs
 

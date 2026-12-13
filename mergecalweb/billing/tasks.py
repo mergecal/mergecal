@@ -141,7 +141,9 @@ def schedule_follow_up_email(user_id: int) -> None:
     logger.info(
         "Scheduled follow-up email for 3 days from now",
         extra={
-            "event": "follow_up_email_scheduled",
+            "event": LogEvent.EMAIL_SEND,
+            "email_type": "follow-up",
+            "status": "scheduled",
             "user_id": user_id,
         },
     )
@@ -159,7 +161,9 @@ def send_follow_up_email_delayed(user_id: int) -> None:
         logger.warning(
             "User not found for follow-up email",
             extra={
-                "event": "follow_up_email_user_not_found",
+                "event": LogEvent.EMAIL_SEND,
+                "email_type": "follow-up",
+                "status": "user-not-found",
                 "user_id": user_id,
             },
         )
@@ -170,7 +174,9 @@ def send_follow_up_email_delayed(user_id: int) -> None:
         logger.info(
             "Skipping follow-up email - user is on free tier",
             extra={
-                "event": "follow_up_email_skipped_free_tier",
+                "event": LogEvent.EMAIL_SEND,
+                "email_type": "follow-up",
+                "status": "skipped",
                 "user_id": user_id,
                 "username": user.username,
             },
@@ -183,7 +189,9 @@ def send_follow_up_email_delayed(user_id: int) -> None:
     logger.info(
         "Sent follow-up email to user",
         extra={
-            "event": "follow_up_email_sent",
+            "event": LogEvent.EMAIL_SEND,
+            "email_type": "follow-up",
+            "status": "sent",
             "user_id": user_id,
             "username": user.username,
             "email": user.email,

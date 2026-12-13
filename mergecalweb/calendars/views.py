@@ -449,7 +449,8 @@ def calendar_view(request: HttpRequest, uuid: str) -> HttpResponse:
         logger.info(
             "Anonymous user viewing calendar web page",
             extra={
-                "event": "calendar_web_view_anonymous",
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "calendar-web",
                 "calendar_uuid": calendar.uuid,
                 "calendar_name": calendar.name,
             },
