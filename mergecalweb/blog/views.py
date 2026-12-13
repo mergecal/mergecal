@@ -19,11 +19,16 @@ class BlogPostListView(ListView):
     paginate_by = 15  # that is all it takes to add pagination in a Class-Based View
 
     def get(self, request, *args, **kwargs):
-        extra = {"event": LogEvent.PAGE_VIEW, "view_type": "blog_post_list"}
-        if request.user.is_authenticated:
-            extra["user_id"] = request.user.pk
-            extra["email"] = request.user.email
-        logger.info("Blog post list viewed", extra=extra)
+        user = request.user
+        logger.info(
+            "Blog post list viewed",
+            extra={
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "blog_post_list",
+                "user_id": user.pk,
+                "email": user.email if user.is_authenticated else None,
+            },
+        )
         return super().get(request, *args, **kwargs)
 
 
@@ -36,16 +41,18 @@ class BlogPostDetailView(DetailView):
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
         blog_post = self.get_object()
-        extra = {
-            "event": LogEvent.PAGE_VIEW,
-            "view_type": "blog_post_detail",
-            "blog_post_slug": blog_post.slug,
-            "blog_post_title": blog_post.title,
-        }
-        if request.user.is_authenticated:
-            extra["user_id"] = request.user.pk
-            extra["email"] = request.user.email
-        logger.info("Blog post viewed", extra=extra)
+        user = request.user
+        logger.info(
+            "Blog post viewed",
+            extra={
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "blog_post_detail",
+                "blog_post_slug": blog_post.slug,
+                "blog_post_title": blog_post.title,
+                "user_id": user.pk,
+                "email": user.email if user.is_authenticated else None,
+            },
+        )
         return response
 
 
