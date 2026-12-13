@@ -7,7 +7,7 @@ from .models import User
 
 
 class UserAdminChangeForm(admin_forms.UserChangeForm):
-    class Meta(admin_forms.UserChangeForm.Meta):  # type: ignore[name-defined]
+    class Meta(admin_forms.UserChangeForm.Meta):
         model = User
 
 
@@ -17,7 +17,7 @@ class UserAdminCreationForm(admin_forms.AdminUserCreationForm):
     To change user signup, see UserSignupForm and UserSocialSignupForm.
     """
 
-    class Meta(admin_forms.AdminUserCreationForm.Meta):  # type: ignore[name-defined]
+    class Meta(admin_forms.AdminUserCreationForm.Meta):
         model = User
         error_messages = {
             "username": {"unique": _("This username has already been taken.")},
