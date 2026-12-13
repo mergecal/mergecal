@@ -249,7 +249,7 @@ def handle_subscription_update(
         if feedback or comment or (reason == "cancellation_requested"):
             display_reason = feedback or reason
 
-            with sentry_sdk.configure_scope() as scope:
+            with sentry_sdk.new_scope() as scope:
                 scope.set_user({"id": user.pk, "email": user.email})
                 scope.set_tag("subscription_status", "canceling")
                 scope.set_context(
@@ -458,7 +458,7 @@ def handle_payment_method_attached(
         },
     )
 
-    with sentry_sdk.configure_scope() as scope:
+    with sentry_sdk.new_scope() as scope:
         scope.set_tag("payment_method", "attached")
         if user:
             scope.set_user({"id": user.pk, "email": user.email})

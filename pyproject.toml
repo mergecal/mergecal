@@ -36,7 +36,7 @@ dependencies = [
     "dj-stripe==2.9",
     "gunicorn==27.0.1",
     "psycopg[binary]==3.3.10",
-    "sentry-sdk[django]==2.77.0",
+    "sentry-sdk==3.1.0",
     "django-storages[s3]==1.14.6",
     "django-anymail[mailjet]==15.3",
     "posthog==7.0.1",
