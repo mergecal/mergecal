@@ -1,37 +1,32 @@
-const toastOptions = { delay: 2000 };
+const toastOptions = { delay: 5000 };
 
 function createToast(message) {
-  // Clone the template
-  const element = htmx.find('[data-toast-template]').cloneNode(true);
+  const container = document.getElementById('toasts');
+  if (!container) {
+    console.warn('No toast container on this page:', message.message);
+    return;
+  }
 
-  // Remove the data-toast-template attribute
-  delete element.dataset.toastTemplate;
+  const element = document.createElement('div');
+  element.className = `toast align-items-center border-0 ${message.tags}`;
+  element.setAttribute('role', 'alert');
+  element.setAttribute('aria-live', 'assertive');
+  element.setAttribute('aria-atomic', 'true');
+  element.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>`;
+  element.querySelector('.toast-body').textContent = message.message;
+  container.appendChild(element);
 
-  // Set the CSS class
-  element.className += ' ' + message.tags;
-
-  // Set the text
-  htmx.find(element, '[data-toast-body]').innerText = message.message;
-
-  // Add the new element to the container
-  htmx.find('[data-toast-container]').appendChild(element);
-
-  // Show the toast using Bootstrap's API
-  const toast = new bootstrap.Toast(element, toastOptions);
-  toast.show();
+  new bootstrap.Toast(element, toastOptions).show();
 }
 
-(function () {
-  htmx.on('messages', (event) => {
-    event.detail.value.forEach(createToast);
-  });
-
-  // Show all existsing toasts, except the template
-  htmx.findAll('.toast:not([data-toast-template])').forEach((element) => {
-    const toast = new bootstrap.Toast(element, toastOptions);
-    toast.show();
-  });
-})();
+htmx.findAll('.toast').forEach((element) => {
+  new bootstrap.Toast(element, toastOptions).show();
+});
 
 
 const tooltipTriggerList = document.querySelectorAll(

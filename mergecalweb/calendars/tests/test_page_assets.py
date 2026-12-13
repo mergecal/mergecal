@@ -35,3 +35,15 @@ def test_home_page_skips_calendar_scripts(client: Client) -> None:
     response = client.get(reverse("home"))
 
     assert FULLCALENDAR not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_calendar_dashboard_has_the_toast_container_project_js_writes_to(
+    authenticated_client: Client,
+    calendar: Calendar,
+) -> None:
+    url = reverse("calendars:calendar_update", kwargs={"uuid": calendar.uuid})
+
+    response = authenticated_client.get(url)
+
+    assert 'id="toasts"' in response.content.decode()
