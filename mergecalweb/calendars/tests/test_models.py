@@ -259,8 +259,10 @@ END:VCALENDAR""",
         [
             (
                 404,
-                "The calendar URL returned HTTP 404. "
-                "Check that it is correct and still shared.",
+                (
+                    "The calendar URL returned HTTP 404. "
+                    "Check that it is correct and still shared."
+                ),
             ),
             (503, "The calendar server returned HTTP 503. Try again soon."),
         ],

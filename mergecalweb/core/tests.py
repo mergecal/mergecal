@@ -1,6 +1,6 @@
 """Tests for core functionality."""
 
-import datetime
+import datetime as dt
 import logging
 
 import pytest
@@ -61,7 +61,7 @@ class TestEmailSystem:
     def test_upgrade_subscription_email_existing_user(self, user: User):
         """Test upgrade email for existing user."""
         # Make user appear to be created over 2 hours ago
-        user.date_joined = timezone.now() - datetime.timedelta(hours=2)
+        user.date_joined = timezone.now() - dt.timedelta(hours=2)
         user.save()
 
         upgrade_subscription_email(user, User.SubscriptionTier.PERSONAL)
@@ -102,7 +102,7 @@ class TestEmailSystem:
     def test_email_has_plain_text_fallback(self, user: User):
         """Test that emails include plain text fallback."""
         # Make user appear to be created over 2 hours ago
-        user.date_joined = timezone.now() - datetime.timedelta(hours=2)
+        user.date_joined = timezone.now() - dt.timedelta(hours=2)
         user.save()
 
         upgrade_subscription_email(user, User.SubscriptionTier.SUPPORTER)
