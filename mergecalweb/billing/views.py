@@ -15,6 +15,7 @@ from django.views.generic import TemplateView
 from djstripe.models import Session
 
 from mergecalweb.billing.signals import update_user_subscription_tier
+from mergecalweb.core.logging_events import LogEvent
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +43,8 @@ class PricingTableView(TemplateView):
             logger.info(
                 "User accessed pricing table",
                 extra={
-                    "event": "temp",
+                    "event": LogEvent.PAGE_VIEW,
+                    "view_type": "pricing",
                     "user_id": user.pk,
                     "username": user.username,
                     "email": user.email,
@@ -52,7 +54,7 @@ class PricingTableView(TemplateView):
         else:
             logger.info(
                 "Anonymous user accessed pricing table",
-                extra={"event": "pricing_table_view_anonymous"},
+                extra={"event": LogEvent.PAGE_VIEW, "view_type": "pricing"},
             )
 
         return ctx
@@ -72,7 +74,8 @@ class ManageBillingView(LoginRequiredMixin, RedirectView):
         logger.info(
             "User accessing billing portal",
             extra={
-                "event": "temp",
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "billing-portal",
                 "user_id": user.pk,
                 "username": user.username,
                 "email": user.email,
@@ -105,7 +108,7 @@ def checkout_session_success(request: HttpRequest) -> HttpResponse:
             logger.info(
                 "Checkout session retrieved and user tier updated",
                 extra={
-                    "event": "temp",
+                    "event": LogEvent.CHECKOUT_SESSION_RETRIEVED,
                     "user_id": request.user.pk,
                     "username": request.user.username,
                     "email": request.user.email,
@@ -118,7 +121,7 @@ def checkout_session_success(request: HttpRequest) -> HttpResponse:
             logger.info(
                 "Checkout session retrieved for unauthenticated user",
                 extra={
-                    "event": "checkout_session_retrieved_anonymous",
+                    "event": LogEvent.CHECKOUT_SESSION_RETRIEVED,
                     "session_id": session_id,
                 },
             )
@@ -135,7 +138,8 @@ def checkout_session_success(request: HttpRequest) -> HttpResponse:
         logger.info(
             "User accessed checkout success page",
             extra={
-                "event": "temp",
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "checkout-success",
                 "user_id": user.pk,
                 "username": user.username,
                 "email": user.email,
@@ -144,7 +148,7 @@ def checkout_session_success(request: HttpRequest) -> HttpResponse:
     else:
         logger.info(
             "Anonymous user accessed checkout success page",
-            extra={"event": "checkout_success_page_view_anonymous"},
+            extra={"event": LogEvent.PAGE_VIEW, "view_type": "checkout-success"},
         )
 
     return render(request, "billing/success.html")

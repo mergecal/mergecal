@@ -104,6 +104,18 @@ class LogEvent:
     # Use with "status": "start"/"skipped"/"complete"
     SOURCE_CUSTOMIZATION = "source-customization"
 
+    # Outgoing emails (use with "email_type" and "status")
+    # "email_type": "follow-up"/"subscription"
+    # "status": "scheduled"/"sent"/"skipped"/"user-not-found"
+    EMAIL_SEND = "email-send"
+
+    USER_SIGNUP = "user-signup"
+
+    # Encrypted per-domain fetch settings (use with "status")
+    # "status": "key-missing"/"empty"/"loaded"/"decrypt-error"/"parse-error"/
+    # "error"/"all-loaded"
+    DOMAIN_CONFIG = "domain-config"
+
     # Calendar Background Tasks (use with "status" parameter)
     # Use with "task_type": "prefetch"
     # "status": "start"/"success"/"error"

@@ -7,6 +7,7 @@ from django.dispatch import receiver
 
 from mergecalweb.billing.emails import send_welcome_email
 from mergecalweb.billing.tasks import schedule_follow_up_email
+from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
 
 logger = logging.getLogger(__name__)
@@ -21,7 +22,7 @@ def handle_new_user_signup(sender, request, user, **kwargs):
     logger.info(
         "New user signed up",
         extra={
-            "event": "user_signup",
+            "event": LogEvent.USER_SIGNUP,
             "user_id": user.id,
             "username": user.username,
             "email": user.email,

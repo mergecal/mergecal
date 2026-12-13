@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from mergecalweb.core.emails import send_email
+from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.core.utils import get_site_url
 from mergecalweb.users.models import User
 
@@ -94,7 +95,9 @@ def upgrade_subscription_email(
         logger.info(
             "Skipping subscription email for new user (welcome already sent)",
             extra={
-                "event": "subscription_email_skipped_new_user",
+                "event": LogEvent.EMAIL_SEND,
+                "email_type": "subscription",
+                "status": "skipped",
                 "user_id": user.id,
                 "username": user.username,
                 "tier": tier,
