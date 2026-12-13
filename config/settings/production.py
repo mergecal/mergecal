@@ -281,5 +281,5 @@ def add_request_context(request):
     return tags
 
 
-POSTHOG_MW_EXTRA_TAGS = add_request_context
+POSTHOG_MW_EXTRA_PROPERTIES = add_request_context
 POSTHOG_MW_CAPTURE_EXCEPTIONS = True
