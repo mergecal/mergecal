@@ -60,7 +60,7 @@ dev = [
     "sphinx-autobuild==2025.8.25",
     "ruff==0.17.7",
     "coverage==7.18.0",
-    "djlint==1.36.4",
+    "djlint==1.54.8",
     "pre-commit==4.7.0",
     "factory-boy==3.3.3",
     "django-debug-toolbar==9.0.0",
