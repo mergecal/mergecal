@@ -239,6 +239,11 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/e9/cf/cd7fcb9d8f5a21fa420ddf19ee96969e36820182275a731abdf4260ed86a/celery-5.7.0-py3-none-any.whl", hash = "sha256:18310a9c919f9029e4735367484d93e6a25cdfd30afdc474622cc263d9b35f6e", size = 519594, upload-time = "2026-11-05T15:14:17.649Z" },
 ]
 
+[package.optional-dependencies]
+redis = [
+    { name = "kombu", extra = ["redis"] },
+]
+
 [[package]]
 name = "certifi"
 version = "2026.10.23"
@@ -1222,6 +1227,12 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/84/20/f73d8e0bff9708b0f2337220be1b5d7ebd738bc3a89b63cf44d257157014/kombu-5.7.0-py3-none-any.whl", hash = "sha256:dede73bff4c89175be382c4203d2f167cf7017c384396ec75c36a1b5678f1587", size = 266635, upload-time = "2026-11-03T05:58:31.475Z" },
 ]
 
+[package.optional-dependencies]
+redis = [
+    { name = "packaging" },
+    { name = "redis" },
+]
+
 [[package]]
 name = "librt"
 version = "0.17.0"
@@ -1346,7 +1357,7 @@ dependencies = [
     { name = "argon2-cffi" },
     { name = "attrs" },
     { name = "beautifulsoup4" },
-    { name = "celery" },
+    { name = "celery", extra = ["redis"] },
     { name = "crispy-bootstrap5" },
     { name = "dj-stripe" },
     { name = "django" },
@@ -1415,7 +1426,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = "==25.1.0" },
     { name = "attrs", specifier = "==26.1.0" },
     { name = "beautifulsoup4", specifier = "==4.15.0" },
-    { name = "celery", specifier = "==5.7.0" },
+    { name = "celery", extras = ["redis"], specifier = "==5.7.0" },
     { name = "crispy-bootstrap5", specifier = "==2026.9" },
     { name = "dj-stripe", specifier = "==2.9" },
     { name = "django", specifier = "==5.2.19" },

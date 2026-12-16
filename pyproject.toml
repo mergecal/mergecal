@@ -8,7 +8,7 @@ dependencies = [
     "whitenoise==6.12.0",
     "redis==8.2.0",
     "hiredis==3.5.0",
-    "celery==5.7.0",
+    "celery[redis]==5.7.0",
     "django-celery-beat==2.9.0",
     "icalendar==7.3.3",
     "beautifulsoup4==4.15.0",
