@@ -1,6 +1,7 @@
 """Tests for core functionality."""
 
 import datetime as dt
+import json
 import logging
 
 import pytest
@@ -12,6 +13,7 @@ from mergecalweb.billing.emails import downgrade_subscription_email
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
 from mergecalweb.core.emails import send_email
+from mergecalweb.core.log_formatter import RailwayJsonFormatter
 from mergecalweb.core.request_context import RequestContextFilter
 from mergecalweb.core.request_context import request_context
 from mergecalweb.users.models import User
@@ -226,3 +228,22 @@ def test_filter_fills_user_id_without_overwriting_an_explicit_one(caplog):
     implicit, explicit = caplog.records[-2:]
     assert implicit.user_id == context_user
     assert explicit.user_id == explicit_user
+
+
+@pytest.mark.parametrize(
+    ("level", "railway_level"),
+    [
+        (logging.DEBUG, "debug"),
+        (logging.INFO, "info"),
+        (logging.WARNING, "warn"),
+        (logging.ERROR, "error"),
+        (logging.CRITICAL, "error"),
+    ],
+)
+def test_json_logs_carry_the_level_railway_reads(level, railway_level):
+    record = logging.LogRecord("mergecalweb.test", level, __file__, 1, "hi", None, None)
+
+    line = json.loads(RailwayJsonFormatter("%(levelname)s %(message)s").format(record))
+
+    assert line["level"] == railway_level
+    assert line["message"] == "hi"
