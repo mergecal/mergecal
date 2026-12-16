@@ -1,13 +1,27 @@
+import logging
+from urllib.parse import parse_qs
+from urllib.parse import urlparse
+
 from crispy_forms.bootstrap import Div
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import HTML
 from crispy_forms.layout import Field
 from crispy_forms.layout import Layout
 from crispy_forms.layout import Submit
+from django import forms
+from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 
+from mergecalweb.calendars.google_links import GoogleCalendarIdNotFoundError
+from mergecalweb.calendars.google_links import UnreadableGoogleCalendarIdError
+from mergecalweb.calendars.google_links import google_calendar_feed_url
+from mergecalweb.core.logging_events import LogEvent
+
+from .models import GOOGLE_CALENDAR_LINK_MESSAGE
 from .models import Calendar
 from .models import Source
+
+logger = logging.getLogger(__name__)
 
 
 class CalendarForm(ModelForm):
@@ -60,9 +74,49 @@ class CalendarForm(ModelForm):
         return super().clean()
 
 
+class FeedURLField(forms.URLField):
+    def to_python(self, value: str | None) -> str:
+        url = super().to_python(value) or ""
+        try:
+            url = google_calendar_feed_url(url)
+        except UnreadableGoogleCalendarIdError as err:
+            logger.exception(
+                "Google Calendar link has an id we can't read",
+                extra={
+                    "event": LogEvent.VALIDATION,
+                    "validation_type": "ical-url",
+                    "status": "failed",
+                    "error_type": "google-calendar-unreadable-id",
+                    "host": urlparse(url).hostname,
+                    "id_source": err.id_source,
+                    "value_length": err.value_length,
+                    "query_keys": sorted(parse_qs(urlparse(url).query)),
+                },
+            )
+            raise ValidationError(GOOGLE_CALENDAR_LINK_MESSAGE) from None
+        except GoogleCalendarIdNotFoundError:
+            logger.warning(
+                "Source URL rejected (Google Calendar page link)",
+                extra={
+                    "event": LogEvent.VALIDATION,
+                    "validation_type": "ical-url",
+                    "status": "failed",
+                    "error_type": "google-calendar-page",
+                    "host": urlparse(url).hostname,
+                },
+            )
+            raise ValidationError(GOOGLE_CALENDAR_LINK_MESSAGE) from None
+
+        scheme, separator, rest = url.partition("://")
+        if separator and scheme.lower() == "webcal":
+            url = f"https://{rest}"
+        return url
+
+
 class SourceForm(ModelForm):
     class Meta:
         model = Source
+        field_classes = {"url": FeedURLField}
         fields = (
             "name",
             "url",
