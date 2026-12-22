@@ -1454,7 +1454,7 @@ requires-dist = [
     { name = "icalendar", specifier = "==7.3.3" },
     { name = "mergecal", specifier = "==0.6.2" },
     { name = "pillow", specifier = "==13.0.0" },
-    { name = "posthog", specifier = "==8.17.12" },
+    { name = "posthog", specifier = "==8.19.1" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.10" },
     { name = "python-json-logger", specifier = "==4.2.0" },
     { name = "redis", specifier = "==8.2.0" },
@@ -1618,7 +1618,7 @@ wheels = [
 
 [[package]]
 name = "posthog"
-version = "8.17.12"
+version = "8.19.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "distro" },
@@ -1626,9 +1626,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/9e/cfbcff629c37139f88aa4d096f351e69c81598c3ef16cb458b056f17c43b/posthog-8.17.12.tar.gz", hash = "sha256:c59098bcc49f52c6a45a3579001e81b95eacb46ca40cd9922b14c5e0a9aa2172", size = 605194, upload-time = "2026-12-17T19:42:57.566Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dc/35/49a72f46f82333c7080bf80638cc1a04b201e2a24ca9e6db1e7d4af40c65/posthog-8.19.1.tar.gz", hash = "sha256:5645fb10b8595dfec07f7e377adec08fe57a6436848ec4bea7a62658736be953", size = 609362, upload-time = "2026-12-18T23:26:23.599Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/cb/9e56a2264cbdcdfa942a600e04f266019beec0ceee828dc273bb0e09ab8c/posthog-8.17.12-py3-none-any.whl", hash = "sha256:3a68c386ce7f11d572c26d4d8481ddf935e08f2b0e16262db4b1aa8923d3ee16", size = 689208, upload-time = "2026-12-17T19:42:55.612Z" },
+    { url = "https://files.pythonhosted.org/packages/11/4a/f88856618770145e8230534884f4274e2f7836e2cc217dd1398a4a3c21b1/posthog-8.19.1-py3-none-any.whl", hash = "sha256:cdbe5aaef69435bc66ac3f1c7dec77d222d8a1d96b6c18ea83d4b84c8b28cae3", size = 693799, upload-time = "2026-12-18T23:26:21.765Z" },
 ]
 
 [[package]]
