@@ -454,6 +454,6 @@ def test_subscribe_popup_links_to_calferry_with_encoded_feed_url(
     response = authenticated_client.get(reverse("calendars:calendar_list"))
 
     assert (
-        f'href="https://calferry.com/calendars/add/?url={quote(feed_url, safe="")}"'
+        f'href="https://calferry.com/c/add/?url={quote(feed_url, safe="")}"'
         in response.content.decode()
     )

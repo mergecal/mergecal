@@ -52,7 +52,7 @@
             </li>
             <li class="list-group-item">
               {% url 'calendars:calendar_file' calendar.uuid as feed_path %}
-              <a href="https://calferry.com/calendars/add/?url={{ domain_name|add:feed_path|urlencode:'' }}"
+              <a href="https://calferry.com/c/add/?url={{ domain_name|add:feed_path|urlencode:'' }}"
                  target="_blank"
                  rel="noopener"
                  class="d-flex align-items-center text-decoration-none">
