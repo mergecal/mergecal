@@ -18,8 +18,8 @@
           content="{% block og_description %}Combine calendars from Google, Apple, Microsoft, and any iCal/ICS feed into one synchronized calendar. When events change in any of your calendars, your combined calendar automatically stays up to date.{% endblock og_description %}" />
     <meta property="og:image"
           content="{% block og_image %}https://mergecal.org{% static 'images/favicon.png' %}{% endblock og_image %}" />
-    <meta property="og:url"
-          content="{% block og_url %}https://mergecal.org/{% endblock og_url %}" />
+    <meta property="og:url" content="https://mergecal.org{{ request.path }}" />
+    <link rel="canonical" href="https://mergecal.org{{ request.path }}" />
     <meta property="og:type" content="website" />
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image" />
