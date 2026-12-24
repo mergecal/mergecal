@@ -180,7 +180,7 @@ LOGGING = {
     "disable_existing_loggers": True,
     "formatters": {
         "json": {
-            "()": "pythonjsonlogger.json.JsonFormatter",
+            "()": "mergecalweb.core.log_formatter.RailwayJsonFormatter",
             "format": "%(asctime)s %(name)s %(levelname)s %(funcName)s %(lineno)d %(message)s",
             "json_ensure_ascii": False,
         },
