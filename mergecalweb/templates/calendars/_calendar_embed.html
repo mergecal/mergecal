@@ -135,13 +135,13 @@
           // Set event time
           var timeStr = formatEventTime(event.start, event.end, event.allDay);
           document.getElementById('eventTime').textContent = timeStr;
-          document.getElementById('eventTimeItem').style.display = 'list-item';
+          document.getElementById('eventTimeItem').style.display = '';
 
           // Set location if available
           var locationEl = document.getElementById('eventLocationItem');
           if (event.extendedProps.location) {
             document.getElementById('eventLocation').textContent = event.extendedProps.location;
-            locationEl.style.display = 'list-item';
+            locationEl.style.display = '';
           } else {
             locationEl.style.display = 'none';
           }
@@ -164,7 +164,7 @@
             link.rel = 'noopener noreferrer';
             link.textContent = event.title || 'Event Link';
             document.getElementById('eventUrl').replaceChildren(link);
-            urlEl.style.display = 'list-item';
+            urlEl.style.display = '';
           } else {
             urlEl.style.display = 'none';
           }
