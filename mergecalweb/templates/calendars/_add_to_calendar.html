@@ -51,6 +51,18 @@
               </a>
             </li>
             <li class="list-group-item">
+              {% url 'calendars:calendar_file' calendar.uuid as feed_path %}
+              <a href="https://calferry.com/calendars/add/?url={{ domain_name|add:feed_path|urlencode:'' }}"
+                 target="_blank"
+                 rel="noopener"
+                 class="d-flex align-items-center text-decoration-none">
+                <i class="bi bi-arrow-repeat me-2"></i> Google Calendar via calferry.com
+                <i class="bi bi-box-arrow-up-right ms-2 small" aria-hidden="true"></i>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+              <small class="d-block ms-4 text-body-secondary">Google can take a day to notice changes. CalFerry checks much more often. Separate account, free during beta.</small>
+            </li>
+            <li class="list-group-item">
               <a href="https://outlook.office.com/calendar/0/addfromweb?url={{ domain_name }}{% url 'calendars:calendar_file' calendar.uuid %}"
                  class="d-flex align-items-center text-decoration-none">
                 <i class="bi bi-microsoft me-2"></i> Office 365

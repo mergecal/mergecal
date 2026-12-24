@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from http import HTTPStatus
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 from uuid import uuid4
 
 import pytest
@@ -11,6 +12,7 @@ from django.urls import reverse
 from mergecalweb.calendars.cache import calendar_output_cache_key
 from mergecalweb.calendars.models import Calendar
 from mergecalweb.calendars.models import Source
+from mergecalweb.core.utils import get_site_url
 from mergecalweb.users.models import User
 from mergecalweb.users.tests.factories import UserFactory
 
@@ -441,3 +443,17 @@ class TestPageTitles:
         response = client.get(reverse("account_change_password"))
 
         assert page_title(response) == "Change Password | MergeCal"
+
+
+def test_subscribe_popup_links_to_calferry_with_encoded_feed_url(
+    authenticated_client: Client,
+    calendar: Calendar,
+) -> None:
+    feed_url = f"{get_site_url()}{calendar.get_calendar_file_url()}"
+
+    response = authenticated_client.get(reverse("calendars:calendar_list"))
+
+    assert (
+        f'href="https://calferry.com/calendars/add/?url={quote(feed_url, safe="")}"'
+        in response.content.decode()
+    )
