@@ -1,7 +1,9 @@
 import logging
 
+from django.shortcuts import get_object_or_404
 from django.views.generic import DetailView
 from django.views.generic import ListView
+from taggit.models import Tag
 
 from mergecalweb.core.logging_events import LogEvent
 
@@ -58,13 +60,15 @@ class BlogPostDetailView(DetailView):
 
 class BlogPostTagListView(ListView):
     model = BlogPost
+    allow_empty = False
     template_name = "blog/list.html"  # You can reuse the list template
     context_object_name = "blog_posts"
 
     def get_queryset(self):
-        return BlogPost.objects.published().filter(tags__slug=self.kwargs["tag_slug"])
+        self.tag = get_object_or_404(Tag, slug=self.kwargs["tag_slug"])
+        return BlogPost.objects.published().filter(tags=self.tag)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["current_tag"] = self.kwargs["tag_slug"]
+        context["current_tag"] = self.tag
         return context

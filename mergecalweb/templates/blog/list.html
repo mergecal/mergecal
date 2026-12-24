@@ -3,16 +3,39 @@
 {% load i18n static %}
 
 {% block title %}
-  {% trans "Latest Blog Posts on Calendar Management and Productivity" %} | MergeCal
+  {% if current_tag %}
+    {{ current_tag.name }} Guides | MergeCal Blog
+  {% else %}
+    {% trans "Latest Blog Posts on Calendar Management and Productivity" %} | MergeCal
+  {% endif %}
 {% endblock title %}
 {% block meta_description %}
-  {% trans "Explore MergeCal's blog for expert insights, tips, and updates on calendar management, productivity, and digital organization. Stay informed and optimize your time management skills." %}
+  {% if current_tag %}
+    MergeCal guides and tips about {{ current_tag.name }}.
+  {% else %}
+    {% trans "Explore MergeCal's blog for expert insights, tips, and updates on calendar management, productivity, and digital organization. Stay informed and optimize your time management skills." %}
+  {% endif %}
 {% endblock meta_description %}
 {% block og_title %}
-  {% trans "Latest Blog Posts on Calendar Management and Productivity" %} | MergeCal
+  {% if current_tag %}
+    {{ current_tag.name }} Guides | MergeCal Blog
+  {% else %}
+    {% trans "Latest Blog Posts on Calendar Management and Productivity" %} | MergeCal
+  {% endif %}
 {% endblock og_title %}
+{% block twitter_title %}
+  {% if current_tag %}
+    {{ current_tag.name }} Guides | MergeCal Blog
+  {% else %}
+    {% trans "Latest Blog Posts on Calendar Management and Productivity" %} | MergeCal
+  {% endif %}
+{% endblock twitter_title %}
 {% block og_description %}
-  {% trans "Discover expert insights, practical tips, and the latest updates on calendar management and productivity. Enhance your time management skills with MergeCal's blog." %}
+  {% if current_tag %}
+    MergeCal guides and tips about {{ current_tag.name }}.
+  {% else %}
+    {% trans "Discover expert insights, practical tips, and the latest updates on calendar management and productivity. Enhance your time management skills with MergeCal's blog." %}
+  {% endif %}
 {% endblock og_description %}
 {% block og_type %}
   blog
@@ -29,7 +52,13 @@
     </nav>
     <header class="row mb-4">
       <div class="col-12">
-        <h1 class="display-4 text-primary">{% trans "Latest Blog Posts on Calendar Management" %}</h1>
+        <h1 class="display-4 text-primary">
+          {% if current_tag %}
+            {{ current_tag.name }} Guides
+          {% else %}
+            {% trans "Latest Blog Posts on Calendar Management" %}
+          {% endif %}
+        </h1>
         <p class="lead">{% trans "Explore our insights on productivity, time management, and digital organization." %}</p>
       </div>
     </header>
