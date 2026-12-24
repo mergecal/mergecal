@@ -102,6 +102,16 @@
         dayMaxEvents: true,
         initialView: 'dayGridMonth',
         height: fixedHeight || undefined,
+        aspectRatio: calendarEl.offsetWidth < 500 ? 0.75 : 1.35,
+        views: {
+          timeGridWeek: {
+            displayEventTime: false,
+            // On phones the default header drops the day number, leaving only "S M T W".
+            dayHeaderContent: function(info) {
+              return info.inPopover ? info.text : info.weekdayText + ' ' + info.dayNumberText;
+            }
+          }
+        },
         events: {
           url: "{% url 'calendars:calendar_file' calendar.uuid %}" + (embedUrl ? '?embed_url=' + encodeURIComponent(embedUrl) : ''),
           format: 'ics',
