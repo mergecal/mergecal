@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load static compress %}
+
 {% block title %}
   MergeCal: Calendar Merger for Google, Outlook and iCal
 {% endblock title %}
@@ -10,301 +12,313 @@
   MergeCal: Calendar Merger for Google, Outlook and iCal
 {% endblock twitter_title %}
 {% block meta_description %}
-  Merge Google, Outlook, Apple and other iCal calendars into one calendar that updates itself. Works with the calendar app you already use. 14-day free trial, no credit card.
+  Merge Google, Outlook, booking and team calendars into one that updates itself. Share it with one link. 14-day free trial, no credit card.
 {% endblock meta_description %}
-{% load static compress %}
-
+{% block og_description %}
+  Merge Google, Outlook, booking and team calendars into one that updates itself. Share it with one link. 14-day free trial, no credit card.
+{% endblock og_description %}
+{% block twitter_description %}
+  Merge Google, Outlook, booking and team calendars into one that updates itself. Share it with one link. 14-day free trial, no credit card.
+{% endblock twitter_description %}
 {% block css %}
   {{ block.super }}
   {% compress css %}
-    <link rel="stylesheet"
-          type="text/x-scss"
-          href="{% static 'scss/home_page.scss' %}" />
-    <link href="{% static 'css/fullpage.min.css' %}" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/home.css' %}" />
   {% endcompress %}
 {% endblock css %}
-{% block javascript %}
-  {{ block.super }}
-  {% compress js %}
-    <script src="{% static 'js/fullpage.min.js' %}"></script>
-  {% endcompress %}
-{% endblock javascript %}
-{% block content %}
-  <div id="fullpage">
-    <div class="section" data-anchor="hero">
+{% block body %}
+  <main class="home">
+    <section class="home-hero">
       <div class="container">
-        <div class="row align-items-center">
-          <div class="col-lg-6 hero-content">
-            <h1 class="display-4 fw-bold mb-4">
-              Multiple Calendars,
-              <br />
-              One Simple Feed
-            </h1>
-            <p class="lead mb-4">
-              Combine calendars from all major providers into one synchronized calendar. When events change in any of your calendars, your combined calendar automatically stays up to date.
+        {% if is_trial %}
+          <div class="mb-5">{% include 'trialing.html' %}</div>
+        {% endif %}
+        <div class="home-narrow text-center mb-5">
+          <h1>All your organization's calendars, in one place</h1>
+          <p class="lead text-body-secondary my-4">
+            MergeCal combines your team, booking and event calendars into one that updates itself. Share it with your team, your members or the public with one link.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">Start your 14-day free trial</a><a href="#pricing" class="btn btn-outline-primary btn-lg">See pricing</a>
+          </div>
+          <p class="small text-body-secondary mt-3 mb-0">No credit card needed</p>
+        </div>
+        <div class="month">
+          <div class="d-flex flex-wrap align-items-center gap-2 p-3">
+            <strong class="me-3">Your merged calendar</strong><span class="month-event bg-primary-subtle text-primary-emphasis mt-0">Team</span>
+            <span class="month-event bg-warning-subtle text-warning-emphasis mt-0">Bookings</span>
+            <span class="month-event bg-info-subtle text-info-emphasis mt-0">Events</span>
+          </div>
+          <div class="month-grid"
+               role="img"
+               aria-label="Example month with team, booking and event calendars merged into one">
+            <div class="month-day">Mon</div>
+            <div class="month-day">Tue</div>
+            <div class="month-day">Wed</div>
+            <div class="month-day">Thu</div>
+            <div class="month-day">Fri</div>
+            <div class="month-day">Sat</div>
+            <div class="month-day">Sun</div>
+            <div>1</div>
+            <div>
+              2<span class="month-event bg-primary-subtle text-primary-emphasis">Staff meeting</span>
+            </div>
+            <div>3</div>
+            <div>
+              4<span class="month-event bg-warning-subtle text-warning-emphasis">Hall booked</span>
+            </div>
+            <div>5</div>
+            <div>
+              6<span class="month-event bg-info-subtle text-info-emphasis">Open day</span>
+            </div>
+            <div>7</div>
+            <div>8</div>
+            <div>
+              9<span class="month-event bg-primary-subtle text-primary-emphasis">Board meeting</span><span class="month-event bg-warning-subtle text-warning-emphasis">Field booked</span>
+            </div>
+            <div>10</div>
+            <div>
+              11<span class="month-event bg-info-subtle text-info-emphasis">Fundraiser</span>
+            </div>
+            <div>12</div>
+            <div>
+              13<span class="month-event bg-warning-subtle text-warning-emphasis">Hall booked</span>
+            </div>
+            <div>14</div>
+            <div>15</div>
+            <div>
+              16<span class="month-event bg-primary-subtle text-primary-emphasis">Staff meeting</span>
+            </div>
+            <div>17</div>
+            <div>
+              18<span class="month-event bg-info-subtle text-info-emphasis">Workshop</span><span class="month-event bg-warning-subtle text-warning-emphasis">Field booked</span>
+            </div>
+            <div>19</div>
+            <div>
+              20<span class="month-event bg-info-subtle text-info-emphasis">Spring fair</span>
+            </div>
+            <div>21</div>
+            <div>22</div>
+            <div>
+              23<span class="month-event bg-primary-subtle text-primary-emphasis">Volunteer training</span>
+            </div>
+            <div>24</div>
+            <div>
+              25<span class="month-event bg-warning-subtle text-warning-emphasis">Hall booked</span>
+            </div>
+            <div>
+              26<span class="month-event bg-info-subtle text-info-emphasis">Concert</span>
+            </div>
+            <div>27</div>
+            <div>28</div>
+          </div>
+        </div>
+        <p class="text-center text-body-secondary mt-5 mb-0">
+          Works with Google Calendar, Outlook, Apple Calendar, TeamSnap, Airbnb, Vrbo, Booking.com, Meetup and anything else with an iCal link.
+        </p>
+      </div>
+    </section>
+    <section class="home-section container">
+      <h2 class="mb-5">Made for people who look after a lot of calendars</h2>
+      <div class="row row-cols-1 row-cols-lg-3 g-5">
+        <div class="col">
+          <i class="bi bi-mortarboard fs-2 text-primary" aria-hidden="true"></i>
+          <h3 class="mt-3">Schools, clubs and communities</h3>
+          <p class="text-body-secondary">
+            Bring every class, team and group calendar together, so members have one place to look.
+          </p>
+          <a href="{% url 'blog:detail' 'create-a-custom-calendar-for-your-website-using-me' %}">Add a calendar to your website</a>
+        </div>
+        <div class="col">
+          <i class="bi bi-house-door fs-2 text-primary" aria-hidden="true"></i>
+          <h3 class="mt-3">Rentals and bookings</h3>
+          <p class="text-body-secondary">
+            See bookings from Airbnb, Vrbo, Booking.com and your own site together, and share them with your staff.
+          </p>
+          <a href="{% url 'blog:detail' 'how-to-sync-airbnb-vrbo-and-bookingcom-calendars-t' %}">Set up booking calendars</a>
+        </div>
+        <div class="col">
+          <i class="bi bi-people fs-2 text-primary" aria-hidden="true"></i>
+          <h3 class="mt-3">Teams</h3>
+          <p class="text-body-secondary">
+            Give everyone the same schedule, even when half the team uses Google and the other half uses Outlook.
+          </p>
+          <a href="{% url 'blog:detail' 'how-to-combine-google-calendar-and-outlook-into-on' %}">Combine Google and Outlook</a>
+        </div>
+      </div>
+    </section>
+    <section class="bg-body-tertiary">
+      <div class="home-section container">
+        <h2 class="mb-5">Up and running in three steps</h2>
+        <ol class="row row-cols-1 row-cols-lg-3 g-5 list-unstyled mb-0">
+          <li class="col">
+            <span class="fs-4 fw-semibold text-primary-emphasis">1</span>
+            <h3 class="mt-2">Paste your calendar links</h3>
+            <p class="text-body-secondary mb-0">
+              Most calendar and booking apps can give you an iCal link. Your original calendars are never changed.
             </p>
-            <!-- Calendar Icons Section -->
-            <div class="d-flex align-items-center gap-4 mb-5">
-              <div class="d-flex flex-wrap gap-3 align-items-center">
-                <div class="bg-body rounded-circle p-2" title="Google Calendar">
-                  <i class="bi bi-google fs-4 text-primary"></i>
-                </div>
-                <div class="bg-body rounded-circle p-2" title="Apple Calendar">
-                  <i class="bi bi-apple fs-4 text-primary"></i>
-                </div>
-                <div class="bg-body rounded-circle p-2" title="Microsoft Outlook">
-                  <i class="bi bi-microsoft fs-4 text-primary"></i>
-                </div>
-                <div class="bg-body rounded-circle p-2" title="Calendar Feed">
-                  <i class="bi bi-calendar-event fs-4 text-primary"></i>
-                </div>
-                <span class="text-body-secondary ms-2 small">and any iCal/ICS feed</span>
+          </li>
+          <li class="col">
+            <span class="fs-4 fw-semibold text-primary-emphasis">2</span>
+            <h3 class="mt-2">Get one merged calendar</h3>
+            <p class="text-body-secondary mb-0">MergeCal puts every event in one calendar and keeps checking for changes.</p>
+          </li>
+          <li class="col">
+            <span class="fs-4 fw-semibold text-primary-emphasis">3</span>
+            <h3 class="mt-2">Share it</h3>
+            <p class="text-body-secondary mb-0">
+              Open it in Google Calendar, Outlook or Apple Calendar, send people the link, or embed it on your website with Supporter.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="home-section container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <h2>Set it up your way</h2>
+          <p class="text-body-secondary mt-3 mb-0">
+            Included with Business and Supporter, along with removing the MergeCal branding.
+          </p>
+        </div>
+        <div class="col-lg-8">
+          <div class="row row-cols-1 row-cols-md-2 g-5">
+            <div class="col d-flex">
+              <i class="bi bi-arrow-repeat fs-4 text-primary me-3" aria-hidden="true"></i>
+              <div>
+                <h3>Choose how often it updates</h3>
+                <p class="text-body-secondary mb-0">Check for changes more often when the schedule moves fast.</p>
               </div>
             </div>
-            <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">✔ Get Started — It's Free</a>
-          </div>
-          <div class="col-lg-6 d-none d-lg-block">
-            <div class="position-relative p-4">
-              <div class="d-flex justify-content-between align-items-center mb-4">
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-calendar3 me-2"></i>
-                  <span>Source Calendars</span>
-                </div>
-                <i class="bi bi-arrow-left-right"></i>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-calendar3-week me-2"></i>
-                  <span>Combined Calendar</span>
-                </div>
+            <div class="col d-flex">
+              <i class="bi bi-tag fs-4 text-primary me-3" aria-hidden="true"></i>
+              <div>
+                <h3>Label every event</h3>
+                <p class="text-body-secondary mb-0">Add a prefix like [Hall] so people know which calendar an event came from.</p>
               </div>
-              <div class="bg-body-tertiary p-4 rounded-3">
-                <div class="mb-3 p-2 bg-body rounded d-flex align-items-center shadow-sm">
-                  <i class="bi bi-google me-2"></i>
-                  <span class="me-2">Work Schedule</span>
-                  <small class="text-body-secondary">(Google Calendar)</small>
-                </div>
-                <div class="mb-3 p-2 bg-body rounded d-flex align-items-center shadow-sm">
-                  <i class="bi bi-apple me-2"></i>
-                  <span class="me-2">Family Events</span>
-                  <small class="text-body-secondary">(Apple Calendar)</small>
-                </div>
-                <div class="p-2 bg-body rounded d-flex align-items-center shadow-sm">
-                  <i class="bi bi-microsoft me-2"></i>
-                  <span class="me-2">Team Meetings</span>
-                  <small class="text-body-secondary">(Outlook)</small>
-                </div>
+            </div>
+            <div class="col d-flex">
+              <i class="bi bi-type fs-4 text-primary me-3" aria-hidden="true"></i>
+              <div>
+                <h3>Use one title for everything</h3>
+                <p class="text-body-secondary mb-0">Replace every title from a calendar with one you choose, like Booked.</p>
+              </div>
+            </div>
+            <div class="col d-flex">
+              <i class="bi bi-funnel fs-4 text-primary me-3" aria-hidden="true"></i>
+              <div>
+                <h3>Leave events out</h3>
+                <p class="text-body-secondary mb-0">Filter out events by keyword before anyone sees them.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="section" data-anchor="busy-professional">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-lg-6 order-lg-2 story-content">
-            <h2 class="display-5 fw-bold mb-4">One Calendar, All Your Life</h2>
-            <p class="lead">
-              Sarah, a project manager, syncs work and family calendars with MergeCal. No more missed soccer games or double-booked client meetings.
-            </p>
-            <ul class="list-unstyled mt-4">
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> View work and personal events at a glance
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Coordinate family schedules effortlessly
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Never double-book again
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-6 order-lg-1 story-image">
-            <img src="{% static 'images/work-on-laptop-work-job-effort-svgrepo-com.svg' %}"
-                 alt="Busy Professional"
-                 class="img-fluid" />
-          </div>
+    </section>
+    <section id="pricing" class="bg-body-tertiary">
+      <div class="home-section container">
+        <div class="home-narrow text-center mb-5">
+          <h2>Simple pricing</h2>
+          <p class="text-body-secondary mt-3 mb-0">Every trial includes 14 days of Business. No credit card needed.</p>
         </div>
-      </div>
-    </div>
-    <div class="section" data-anchor="adventure-tour">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-lg-6 story-content">
-            <h2 class="display-5 fw-bold mb-4">Streamline Bookings Across Platforms</h2>
-            <p class="lead">
-              Tom's kayaking tour company uses MergeCal to sync bookings from their website, Viator, and GetYourGuide into one feed, eliminating scheduling conflicts.
-            </p>
-            <ul class="list-unstyled mt-4">
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Consolidate bookings from multiple platforms
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Avoid overbooking and maximize tour capacity
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Simplify staff scheduling and equipment allocation
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-6 story-image">
-            <img src="{% static 'images/kayaking-svgrepo-com.svg' %}"
-                 alt="Adventure Tour Operator"
-                 class="img-fluid" />
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="section" data-anchor="vacation-rental">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-lg-6 order-lg-2 story-content">
-            <h2 class="display-5 fw-bold mb-4">Sync All, List Everywhere</h2>
-            <p class="lead">
-              Lisa manages multiple vacation rentals. MergeCal creates a unified feed from all booking platforms, which she then inserts back into each platform, ensuring perfect synchronization.
-            </p>
-            <ul class="list-unstyled mt-4">
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Create one master calendar from all platforms
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Push unified availability to every listing site
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-primary me-2"></i> Eliminate double bookings automatically
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-6 order-lg-1 story-image">
-            <img src="{% static 'images/holiday-village-svgrepo-com.svg' %}"
-                 alt="Vacation Rental Pro"
-                 class="img-fluid" />
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="section" data-anchor="trusted" id="section-trusted-companies">
-      <div class="container">
-        <h2 class="text-center fw-bold">Trusted by Industry Leaders</h2>
-        <div class="row row-cols-1 row-cols-md-2 g-4 justify-content-center align-items-center">
+        <div class="row row-cols-1 row-cols-md-2 g-4 home-narrow">
           <div class="col">
-            <a href="https://codeandcoffee.org/"
-               target="_blank"
-               class="logo-container d-flex align-items-center justify-content-center">
-              <img src="{% static 'images/code-and-coffee.png' %}"
-                   alt="codeandcoffee.org"
-                   class="img-fluid" />
-            </a>
+            <div class="card h-100 border-primary">
+              <div class="card-body p-4 p-lg-5">
+                <h3>Business</h3>
+                <p class="fs-2 fw-semibold mb-4">
+                  $10 <span class="fs-6 fw-normal text-body-secondary">a month</span>
+                </p>
+                <ul class="list-unstyled d-grid gap-2 mb-4">
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>5 merged calendars
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Up to 5 calendars in each
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Choose how often they update
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Event labels, titles and filters
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Option to remove MergeCal branding
+                  </li>
+                </ul>
+                <a href="{% url 'account_signup' %}" class="btn btn-primary w-100">Start free trial</a>
+              </div>
+            </div>
           </div>
           <div class="col">
-            <a href="https://www.spitfires.com/"
-               target="_blank"
-               class="logo-container d-flex align-items-center justify-content-center">
-              <img src="{% static 'images/Spitfires_com.png' %}"
-                   alt="spitfires.com"
-                   class="img-fluid" />
-            </a>
-          </div>
-          <!-- Add more company logos here -->
-        </div>
-      </div>
-    </div>
-    <div class="section" data-anchor="feedback">
-      <div class="container">
-        <h2 class="text-center fw-bold mb-5">What Our Users Say</h2>
-        <div class="row">
-          <div class="col-md-4 mb-4">
-            <div class="card h-100 border-0 shadow-sm">
-              <div class="card-body">
-                <p class="card-text">
-                  "MergeCal has been a lifesaver for managing my work and personal calendars. No more missed family events or double-booked meetings. It's truly simplified my life!"
+            <div class="card h-100 ">
+              <div class="card-body p-4 p-lg-5">
+                <h3>Supporter</h3>
+                <p class="fs-2 fw-semibold mb-4">
+                  $20 <span class="fs-6 fw-normal text-body-secondary">a month</span>
                 </p>
-                <footer class="blockquote-footer mt-3">
-                  Sarah Johnson, Marketing Director
-                </footer>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4 mb-4">
-            <div class="card h-100 border-0 shadow-sm">
-              <div class="card-body">
-                <p class="card-text">
-                  "As a vacation rental host, MergeCal has eliminated double bookings across all my listing platforms. It's made managing multiple properties so much easier!"
-                </p>
-                <footer class="blockquote-footer mt-3">
-                  Michael Chen, Airbnb Superhost
-                </footer>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4 mb-4">
-            <div class="card h-100 border-0 shadow-sm">
-              <div class="card-body">
-                <p class="card-text">
-                  "MergeCal has revolutionized how we manage our sports league schedules. Combining multiple team calendars into one view has made coordination a breeze!"
-                </p>
-                <footer class="blockquote-footer mt-3">
-                  Lisa Thompson, League Coordinator
-                </footer>
+                <ul class="list-unstyled d-grid gap-2 mb-4">
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Unlimited merged calendars
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Unlimited calendars in each
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Embed them on your website
+                  </li>
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>Everything in Business
+                  </li>
+                </ul>
+                <a href="{% url 'account_signup' %}"
+                   class="btn btn-outline-primary w-100">Start free trial</a>
               </div>
             </div>
           </div>
         </div>
+        <p class="text-center text-body-secondary mt-4 mb-0">
+          Just for yourself? Personal is $2 a month for 2 merged calendars. <a href="{% url 'pricing' %}">Compare all plans</a>
+        </p>
       </div>
-    </div>
-    <div class="section" data-anchor="cta-footer">
-      <div class="container">
-        <div class="row">
-          <div class="col-12 text-center mb-5">
-            <h2 class="fw-bold mb-3">Ready to Simplify Your Calendar Management?</h2>
-            <p class="lead mb-4">
-              Join over 200 professionals who've streamlined their schedules with MergeCal.
-              <br />
-              Start your free trial today!
+    </section>
+    <section class="home-section container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <h2>Common questions</h2>
+        </div>
+        <div class="col-lg-8 d-grid gap-4">
+          <div>
+            <h3>Will it change my original calendars?</h3>
+            <p class="text-body-secondary mb-0">
+              No. MergeCal only reads them. You keep adding and editing events where you do now.
             </p>
-            <a href="{% url 'account_signup' %}"
-               class="btn btn-primary btn-lg px-5 py-3">✔14-day free trial</a>
-            <p class="mt-3">
-              <small>No credit card required</small>
+          </div>
+          <div>
+            <h3>How quickly do changes show up?</h3>
+            <p class="text-body-secondary mb-0">
+              MergeCal checks every 12 hours on Personal, or as often as you choose on Business and Supporter. Your calendar app then updates on its own schedule.
+            </p>
+          </div>
+          <div>
+            <h3>Who can see my merged calendar?</h3>
+            <p class="text-body-secondary mb-0">Anyone who has its link, so only share it with people you trust.</p>
+          </div>
+          <div>
+            <h3>What happens after the trial?</h3>
+            <p class="text-body-secondary mb-0">
+              Add a payment method to keep going. If you don't, you aren't charged, and your merged calendars stop working when the trial ends.
             </p>
           </div>
         </div>
       </div>
-      <div class="container">
-        <div class="row">
-          {% block footer %}
-            {% include '_footer.html' %}
-          {% endblock footer %}
-        </div>
+    </section>
+    <section class="border-top">
+      <div class="home-section container text-center">
+        <h2 class="mb-4">Put your calendars together today</h2>
+        <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">Start your 14-day free trial</a>
+        <p class="small text-body-secondary mt-3 mb-0">No credit card needed</p>
       </div>
-    </div>
-  </div>
-{% endblock content %}
-{% block inline_javascript %}
-  {{ block.super }}
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      new fullpage('#fullpage', {
-        licenseKey: 'FE9RAGS!n3',
-        autoScrolling: true,
-        navigation: true,
-        navigationPosition: 'right',
-        showActiveTooltip: true,
-        anchors: ['hero', 'busy-professional', 'adventure-tour', 'vacation-rental', 'trusted', 'feedback', 'cta-footer'],
-        paddingTop: '80px', // Adjust based on your nav height
-        fixedElements: '#navbar',
-        //responsiveWidth: 992, // Adjust based on your Bootstrap breakpoint
-        afterResponsive: function(isResponsive) {
-          if (isResponsive) {
-            fullpage_api.destroy('all');
-          }
-        },
-        afterRender: function() {
-          // Any post-render adjustments
-        },
-        onLeave: function(origin, destination, direction) {
-          // Any transition logic
-        }
-      });
-    });
-  </script>
-{% endblock inline_javascript %}
+    </section>
+  </main>
+{% endblock body %}

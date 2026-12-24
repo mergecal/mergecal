@@ -1,0 +1,95 @@
+.home {
+  overflow-x: clip;
+}
+
+.home h1 {
+  font-size: clamp(2.125rem, 4vw, 3rem);
+  font-weight: 650;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.home h2 {
+  font-size: clamp(1.625rem, 2.5vw, 2rem);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.home h3 {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.home .btn-outline-primary {
+  --bs-btn-color: var(--bs-primary-text-emphasis);
+  --bs-btn-border-color: var(--bs-primary-text-emphasis);
+}
+
+.home-section {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.home-hero {
+  padding-top: calc(56px + clamp(3.5rem, 7vw, 6rem));
+  background: linear-gradient(var(--bs-primary-bg-subtle), var(--bs-body-bg));
+}
+
+.home-narrow {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.month {
+  overflow: hidden;
+  max-width: 62rem;
+  margin-inline: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  background: var(--bs-body-bg);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 80 80 / 35%);
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  font-size: 0.8125rem;
+}
+
+.month-grid > div {
+  min-height: 5.25rem;
+  padding: 0.375rem;
+  border-top: 1px solid var(--bs-border-color-translucent);
+  border-left: 1px solid var(--bs-border-color-translucent);
+}
+
+.month-grid > div:nth-child(7n + 1) {
+  border-left: 0;
+}
+
+.month-grid > .month-day {
+  min-height: 0;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+}
+
+.month-event {
+  display: block;
+  overflow: hidden;
+  margin-top: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .month-grid > div {
+    min-height: 3.25rem;
+  }
+
+  .month-grid .month-event {
+    height: 0.5rem;
+    padding: 0;
+    color: transparent !important;
+  }
+}
