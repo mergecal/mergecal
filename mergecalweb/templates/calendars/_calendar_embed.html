@@ -92,20 +92,11 @@
       }
 
       var calendar = new FullCalendar.Calendar(calendarEl, {
-        schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source',
-        themeSystem: 'bootstrap5',
         headerToolbar: {
           start: 'prev,next today',
           center: 'title',
           end: 'dayGridMonth,timeGridWeek,listYear,multiMonthYear'
         },
-        buttonIcons: {
-          prev: 'arrow-left',
-          next: 'arrow-right',
-          prevYear: 'bi bi-chevron-double-left',
-          nextYear: 'bi bi-chevron-double-right'
-        },
-        eventClassNames: 'bg-primary',
         dayMaxEvents: true,
         initialView: 'dayGridMonth',
         events: {
@@ -166,14 +157,6 @@
           }
 
           modal.show();
-        },
-        eventContent: function(arg) {
-          var titleEl = document.createElement('div');
-          titleEl.className = 'fc-event-title';
-          titleEl.textContent = arg.event.title;
-          return {
-            domNodes: [titleEl]
-          };
         }
       });
 
