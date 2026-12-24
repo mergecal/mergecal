@@ -1,4 +1,4 @@
-exclude: '^docs/|/migrations/|devcontainer.json|/tests/calendars/.*\.ics'
+exclude: '^docs/|/migrations/|devcontainer.json|/tests/calendars/.*\.ics|/static/js/(fullcalendar|ical)-'
 default_stages: [pre-commit]
 minimum_pre_commit_version: "3.2.0"
 

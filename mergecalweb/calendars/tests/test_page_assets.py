@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from mergecalweb.calendars.models import Calendar
 
-FULLCALENDAR = "fullcalendar-scheduler-6.1.15"
+FULLCALENDAR = "fullcalendar-7.1.5"
 
 
 @pytest.fixture(autouse=True)
@@ -28,6 +28,35 @@ def test_calendar_dashboard_loads_calendar_scripts(
     response = authenticated_client.get(url)
 
     assert FULLCALENDAR in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_embed_loads_ical_before_the_scripts_that_read_it(
+    client: Client,
+    calendar: Calendar,
+) -> None:
+    url = reverse("calendars:calendar_iframe", kwargs={"uuid": calendar.uuid})
+
+    html = client.get(url).content.decode()
+
+    assert (
+        html.index("window.ICAL = ICAL")
+        < html.index("js/ical.timezones.js")
+        < html.index(f"{FULLCALENDAR}/all/global.js")
+        < html.index("fullcalendar-icalendar-7.1.5/global.js")
+    )
+
+
+@pytest.mark.django_db
+def test_embed_keeps_a_readable_height_in_short_frames(
+    client: Client,
+    calendar: Calendar,
+) -> None:
+    url = reverse("calendars:calendar_iframe", kwargs={"uuid": calendar.uuid})
+
+    html = client.get(url).content.decode()
+
+    assert 'fixedHeight = "max(100vh, 500px)"' in html
 
 
 @pytest.mark.django_db

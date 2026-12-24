@@ -1,0 +1,30 @@
+{% load static compress %}
+
+{% compress css %}
+  <link rel="stylesheet"
+        href="{% static 'js/fullcalendar-7.1.5/skeleton.css' %}" />
+  <link rel="stylesheet"
+        href="{% static 'js/fullcalendar-bootstrap5-7.1.5/theme.css' %}" />
+  <style>
+    /* Keep the "+more" popover behind the event details modal. */
+    body>.popover {
+      --fc-popover-z: 1040;
+    }
+
+    .calendar-compact .calendar-event-dot {
+      display: none;
+    }
+  </style>
+{% endcompress %}
+{# ical.js only ships as a module. It must come first: the scripts below read window.ICAL. #}
+<script type="module">
+  import ICAL from "{% static 'js/ical-2.2.1/ical.min.js' %}";
+  window.ICAL = ICAL;
+</script>
+{% compress js %}
+  <script defer src="{% static 'js/ical.timezones.js' %}"></script>
+  <script defer src="{% static 'js/purify.min.js' %}"></script>
+  <script defer src="{% static 'js/fullcalendar-7.1.5/all/global.js' %}"></script>
+  <script defer src="{% static 'js/fullcalendar-bootstrap5-7.1.5/global.js' %}"></script>
+  <script defer src="{% static 'js/fullcalendar-icalendar-7.1.5/global.js' %}"></script>
+{% endcompress %}

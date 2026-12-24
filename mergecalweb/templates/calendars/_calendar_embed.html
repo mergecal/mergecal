@@ -91,23 +91,29 @@
         embedUrl = "{{ embed_referer|default:''|escapejs }}";
       }
 
+      var fixedHeight = "{{ calendar_height|default:''|escapejs }}";
+
       var calendar = new FullCalendar.Calendar(calendarEl, {
-        schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source',
-        themeSystem: 'bootstrap5',
         headerToolbar: {
           start: 'prev,next today',
           center: 'title',
           end: 'dayGridMonth,timeGridWeek,listYear,multiMonthYear'
         },
-        buttonIcons: {
-          prev: 'arrow-left',
-          next: 'arrow-right',
-          prevYear: 'bi bi-chevron-double-left',
-          nextYear: 'bi bi-chevron-double-right'
-        },
-        eventClassNames: 'bg-primary',
         dayMaxEvents: true,
         initialView: 'dayGridMonth',
+        height: fixedHeight || undefined,
+        views: {
+          dayGridMonth: {
+            listItemEventBeforeClass: 'calendar-event-dot'
+          },
+          timeGridWeek: {
+            displayEventTime: false,
+            // On phones the default header drops the day number, leaving only "S M T W".
+            dayHeaderContent: function(info) {
+              return info.inPopover ? info.text : info.weekdayText + ' ' + info.dayNumberText;
+            }
+          }
+        },
         events: {
           url: "{% url 'calendars:calendar_file' calendar.uuid %}" + (embedUrl ? '?embed_url=' + encodeURIComponent(embedUrl) : ''),
           format: 'ics',
@@ -122,7 +128,7 @@
         eventClick: function(info) {
           info.jsEvent.preventDefault(); // Prevent the default action (following the link)
           console.log('Event clicked:', info.event);
-          var modal = new bootstrap.Modal(document.getElementById('eventModal'));
+          var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('eventModal'));
           var event = info.event;
 
           // Set modal title
@@ -131,13 +137,13 @@
           // Set event time
           var timeStr = formatEventTime(event.start, event.end, event.allDay);
           document.getElementById('eventTime').textContent = timeStr;
-          document.getElementById('eventTimeItem').style.display = 'list-item';
+          document.getElementById('eventTimeItem').style.display = '';
 
           // Set location if available
           var locationEl = document.getElementById('eventLocationItem');
           if (event.extendedProps.location) {
             document.getElementById('eventLocation').textContent = event.extendedProps.location;
-            locationEl.style.display = 'list-item';
+            locationEl.style.display = '';
           } else {
             locationEl.style.display = 'none';
           }
@@ -160,24 +166,31 @@
             link.rel = 'noopener noreferrer';
             link.textContent = event.title || 'Event Link';
             document.getElementById('eventUrl').replaceChildren(link);
-            urlEl.style.display = 'list-item';
+            urlEl.style.display = '';
           } else {
             urlEl.style.display = 'none';
           }
 
           modal.show();
-        },
-        eventContent: function(arg) {
-          var titleEl = document.createElement('div');
-          titleEl.className = 'fc-event-title';
-          titleEl.textContent = arg.event.title;
-          return {
-            domNodes: [titleEl]
-          };
         }
       });
 
+      function fitToWidth() {
+        var width = calendarEl.offsetWidth;
+        // Zero while an embed sits in a closed tab or accordion.
+        if (!width) {
+          return;
+        }
+        calendarEl.parentElement.classList.toggle('calendar-compact', width < 700);
+        var aspectRatio = width < 500 ? 0.75 : width < 700 ? 1 : 1.35;
+        if (calendar.getOption('aspectRatio') !== aspectRatio) {
+          calendar.setOption('aspectRatio', aspectRatio);
+        }
+      }
+
+      fitToWidth();
       calendar.render();
+      new ResizeObserver(fitToWidth).observe(calendarEl);
       console.log('Calendar rendered');
     });
 
