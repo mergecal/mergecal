@@ -115,7 +115,7 @@ class SourceProcessor:
             # and this data comes from a remote server.
             ical = ICalendar.from_ical(calendar_data.encode())
         except ValueError as e:
-            msg = f'URL did not return valid ICalendar data.\nError Message: "{e}"'
+            msg = "This link didn't return a valid calendar."
             raise CalendarValidationError(msg) from e
 
         if not ical.walk():
