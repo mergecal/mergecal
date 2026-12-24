@@ -102,8 +102,10 @@
         dayMaxEvents: true,
         initialView: 'dayGridMonth',
         height: fixedHeight || undefined,
-        aspectRatio: calendarEl.offsetWidth < 500 ? 0.75 : 1.35,
         views: {
+          dayGridMonth: {
+            listItemEventBeforeClass: 'calendar-event-dot'
+          },
           timeGridWeek: {
             displayEventTime: false,
             // On phones the default header drops the day number, leaving only "S M T W".
@@ -173,7 +175,22 @@
         }
       });
 
+      function fitToWidth() {
+        var width = calendarEl.offsetWidth;
+        // Zero while an embed sits in a closed tab or accordion.
+        if (!width) {
+          return;
+        }
+        calendarEl.parentElement.classList.toggle('calendar-compact', width < 700);
+        var aspectRatio = width < 500 ? 0.75 : width < 700 ? 1 : 1.35;
+        if (calendar.getOption('aspectRatio') !== aspectRatio) {
+          calendar.setOption('aspectRatio', aspectRatio);
+        }
+      }
+
+      fitToWidth();
       calendar.render();
+      new ResizeObserver(fitToWidth).observe(calendarEl);
       console.log('Calendar rendered');
     });
 
