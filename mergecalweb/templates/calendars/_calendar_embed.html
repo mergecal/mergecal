@@ -126,7 +126,7 @@
         eventClick: function(info) {
           info.jsEvent.preventDefault(); // Prevent the default action (following the link)
           console.log('Event clicked:', info.event);
-          var modal = new bootstrap.Modal(document.getElementById('eventModal'));
+          var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('eventModal'));
           var event = info.event;
 
           // Set modal title

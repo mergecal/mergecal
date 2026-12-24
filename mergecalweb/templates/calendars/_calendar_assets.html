@@ -5,6 +5,12 @@
         href="{% static 'js/fullcalendar-7.1.5/skeleton.css' %}" />
   <link rel="stylesheet"
         href="{% static 'js/fullcalendar-bootstrap5-7.1.5/theme.css' %}" />
+  <style>
+    /* Keep the "+more" popover behind the event details modal. */
+    body>.popover {
+      --fc-popover-z: 1040;
+    }
+  </style>
 {% endcompress %}
 {# ical.js only ships as a module. It must come first: the scripts below read window.ICAL. #}
 <script type="module">
