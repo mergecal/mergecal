@@ -1,5 +1,5 @@
 {% extends 'iframe_base.html' %}
 
 {% block content %}
-  <div>{% include 'calendars/_calendar_embed.html' %}</div>
+  <div>{% include 'calendars/_calendar_embed.html' with calendar_height='max(100vh, 500px)' %}</div>
 {% endblock content %}

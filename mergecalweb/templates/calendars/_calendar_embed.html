@@ -91,6 +91,8 @@
         embedUrl = "{{ embed_referer|default:''|escapejs }}";
       }
 
+      var fixedHeight = "{{ calendar_height|default:''|escapejs }}";
+
       var calendar = new FullCalendar.Calendar(calendarEl, {
         headerToolbar: {
           start: 'prev,next today',
@@ -99,6 +101,7 @@
         },
         dayMaxEvents: true,
         initialView: 'dayGridMonth',
+        height: fixedHeight || undefined,
         events: {
           url: "{% url 'calendars:calendar_file' calendar.uuid %}" + (embedUrl ? '?embed_url=' + encodeURIComponent(embedUrl) : ''),
           format: 'ics',

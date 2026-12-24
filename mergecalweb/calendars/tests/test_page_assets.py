@@ -48,6 +48,18 @@ def test_embed_loads_ical_before_the_scripts_that_read_it(
 
 
 @pytest.mark.django_db
+def test_embed_keeps_a_readable_height_in_short_frames(
+    client: Client,
+    calendar: Calendar,
+) -> None:
+    url = reverse("calendars:calendar_iframe", kwargs={"uuid": calendar.uuid})
+
+    html = client.get(url).content.decode()
+
+    assert 'fixedHeight = "max(100vh, 500px)"' in html
+
+
+@pytest.mark.django_db
 def test_home_page_skips_calendar_scripts(client: Client) -> None:
     response = client.get(reverse("home"))
 
