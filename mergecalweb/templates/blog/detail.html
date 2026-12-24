@@ -21,14 +21,20 @@
 {% block twitter_description %}
   {{ blog_post.description|truncatewords:30 }}
 {% endblock twitter_description %}
-{% if blog_post.image %}
-  {% block og_image %}
+{% block og_image %}
+  {% if blog_post.image %}
     {{ blog_post.image.url }}
-  {% endblock og_image %}
-  {% block twitter_image %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock og_image %}
+{% block twitter_image %}
+  {% if blog_post.image %}
     {{ blog_post.image.url }}
-  {% endblock twitter_image %}
-{% endif %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock twitter_image %}
 {% block meta_keywords %}
   {{ blog_post.keywords }}
 {% endblock meta_keywords %}
