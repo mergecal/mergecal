@@ -184,10 +184,7 @@ class CalendarMergerService:
         error_description = "The following sources had errors:\n\n"
 
         for source_data in error_sources:
-            error_description += (
-                f"- {source_data.source.name} "
-                f"({source_data.source.url}): {source_data.error}\n"
-            )
+            error_description += f"- {source_data.source.name}: {source_data.error}\n"
 
         error_event.add("description", error_description)
         error_event.add("dtstart", timezone.now())

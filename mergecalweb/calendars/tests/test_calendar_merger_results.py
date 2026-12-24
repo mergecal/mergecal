@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING
+from typing import Any
 
 import pytest
 from django.contrib.sites.models import Site
@@ -120,3 +121,31 @@ def test_merge_keeps_events_from_direct_and_nested_sources(
 
     event_uids = sorted(str(event["UID"]) for event in merged.walk("VEVENT"))
     assert event_uids == ["test-event-001@mergecal.org", "test-event-003@mergecal.org"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "reply",
+    [{"status": 404}, {"body": "private-reply"}],
+)
+def test_source_error_event_names_the_source_without_private_details(
+    http: responses.RequestsMock,
+    calendar: Calendar,
+    reply: dict[str, Any],
+) -> None:
+    source = SourceFactory(
+        calendar=calendar,
+        name="Staff schedule",
+        url="https://feeds.example.com/private-token/basic.ics",
+    )
+    http.get(source.url, **reply)
+
+    merged = CalendarMergerService(calendar).merge()
+
+    [event] = ICalendar.from_ical(merged).walk("VEVENT")
+    assert event["summary"] == "MergeCal: Source Errors"
+    description = str(event["description"])
+    assert "Staff schedule" in description
+    assert "feeds.example.com" not in description
+    assert "private-token" not in description
+    assert "private-reply" not in description
