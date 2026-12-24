@@ -14,7 +14,7 @@ dependencies = [
     "beautifulsoup4==4.15.0",
     "mergecal==0.6.2",
     "python-json-logger==4.2.0",
-    "django==5.2.19",
+    "django==5.2.20",
     "django-environ==0.14.0",
     "django-allauth[mfa,socialaccount]==65.23.1",
     "django-crispy-forms==2.7",
