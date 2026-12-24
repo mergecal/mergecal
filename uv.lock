@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.13.*"
 
 [[package]]
@@ -1460,7 +1460,7 @@ requires-dist = [
     { name = "redis", specifier = "==8.2.0" },
     { name = "requests", specifier = "==2.34.2" },
     { name = "sentry-sdk", specifier = "==3.1.0" },
-    { name = "stripe", specifier = "==10.4.0" },
+    { name = "stripe", specifier = "==17.2.0" },
     { name = "whitenoise", specifier = "==6.12.0" },
 ]
 
@@ -2228,15 +2228,15 @@ wheels = [
 
 [[package]]
 name = "stripe"
-version = "10.4.0"
+version = "17.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "requests" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4d/95/7ecae37e4e47b340a7a0eca1cf50f9fe38a1af8abbd2b4ad332aee9da2cb/stripe-10.4.0.tar.gz", hash = "sha256:59155dbd5916227c9dedebafaebe92b950dd32f05ddba615b3bc52479a977070", size = 1301246, upload-time = "2024-07-18T20:16:48.112Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/3e/fc0c249fc117758f511d7e2d2b185e8fa9eb56a9327e8710fa707dd1de46/stripe-17.2.0.tar.gz", hash = "sha256:6ff18e0ddffdefae2f85171fee0c265c0d572efad3c6462bd3c8afda56efc1ff", size = 1747779, upload-time = "2026-12-17T20:47:59.555Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8d/93/e811759832fa80edb1d5aabc5daf640d5fbfa4896a76a61a98bf35760b26/stripe-10.4.0-py2.py3-none-any.whl", hash = "sha256:b37ca0d23fabb4bc3533761051b5b27187819e346c7550007d3be25ae2272780", size = 1540044, upload-time = "2024-07-18T20:16:43.98Z" },
+    { url = "https://files.pythonhosted.org/packages/47/fa/ee61b38d7c7b9afa1ca83e9e0564d37c3daed375e67f6516169a002f7bff/stripe-17.2.0-py3-none-any.whl", hash = "sha256:75c8dff060b32b50fda9d077d02cbc8392828fd462c51b671237521a82ff0919", size = 2923605, upload-time = "2026-12-17T20:47:57.119Z" },
 ]
 
 [[package]]
