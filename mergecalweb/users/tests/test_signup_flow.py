@@ -7,10 +7,7 @@ from django.urls import reverse
 
 
 @pytest.mark.django_db
-def test_confirming_email_after_signup_signs_the_user_in(client, settings):
-    # Signing up schedules a follow-up email task; run it in-process so the
-    # test doesn't need a Celery broker.
-    settings.CELERY_TASK_ALWAYS_EAGER = True
+def test_confirming_email_after_signup_signs_the_user_in(client):
     client.post(
         reverse("account_signup"),
         {

@@ -41,41 +41,6 @@ def send_welcome_email(user: User, tier: User.SubscriptionTier) -> int:
     )
 
 
-def send_follow_up_email(user: User) -> int:
-    """Send follow-up email 3 days after signup."""
-    subject = "Getting the most out of MergeCal"
-
-    base_url = get_site_url()
-    account_url = base_url + reverse("calendars:calendar_list")
-
-    bodies = [
-        (
-            "You're a few days into using MergeCal. "
-            "Here are some tips to get the most out of it:"
-        ),
-        (
-            f"Make sure you've added all your calendars in your "
-            f'<a href="{account_url}">calendar dashboard</a>. '
-            "The more calendars you combine, the more useful MergeCal becomes."
-        ),
-        (
-            "Remember, your combined calendar updates automatically when "
-            "events change in any of your source calendars."
-        ),
-        (
-            "If you're running into any issues or have questions, "
-            "just reply to this email."
-        ),
-    ]
-
-    return send_email(
-        to_users=[user],
-        subject=subject,
-        bodies=bodies,
-        from_email="Abe <abe@mergecal.org>",
-    )
-
-
 def upgrade_subscription_email(
     user: User,
     tier: User.SubscriptionTier,

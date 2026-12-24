@@ -6,7 +6,6 @@ from allauth.account.signals import user_signed_up
 from django.dispatch import receiver
 
 from mergecalweb.billing.emails import send_welcome_email
-from mergecalweb.billing.tasks import schedule_follow_up_email
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
 
@@ -17,7 +16,7 @@ logger = logging.getLogger(__name__)
 def handle_new_user_signup(sender, request, user, **kwargs):
     """
     Handle new user signup via allauth.
-    Send welcome email and schedule follow-up email for 3 days later.
+    Send welcome email.
     """
     logger.info(
         "New user signed up",
@@ -32,6 +31,3 @@ def handle_new_user_signup(sender, request, user, **kwargs):
     # Send welcome email immediately
     # Note: We send for Business tier as that's what trial starts with
     send_welcome_email(user, User.SubscriptionTier.BUSINESS)
-
-    # Schedule follow-up email for 3 days from now
-    schedule_follow_up_email.delay(user.id)
