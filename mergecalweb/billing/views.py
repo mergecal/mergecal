@@ -1,23 +1,32 @@
 import logging
 
+import attrs
 import stripe
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpRequest
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from django.views.generic import RedirectView
 from django.views.generic import TemplateView
+from djstripe.models import Price
 
 from mergecalweb.billing.services import add_card_url
 from mergecalweb.billing.services import billing_customer
+from mergecalweb.billing.services import checkout_url
+from mergecalweb.billing.services import has_card
 from mergecalweb.billing.services import live_subscription
+from mergecalweb.billing.services import plan_prices
 from mergecalweb.billing.services import refresh_live_subscription
 from mergecalweb.billing.signals import update_user_subscription_tier
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.core.utils import english_date
+from mergecalweb.users.models import User
 
 logger = logging.getLogger(__name__)
 
@@ -25,41 +34,143 @@ logger = logging.getLogger(__name__)
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
-class PricingTableView(TemplateView):
-    template_name = "billing/pricing_table.html"
+@attrs.frozen
+class PlanOffer:
+    name: str
+    price: Price
+    amount: int
+    features: list[str]
+    is_current: bool
+    is_current_plan_other_interval: bool
+
+
+PLANS = [
+    (
+        User.SubscriptionTier.PERSONAL,
+        [
+            "2 merged calendars",
+            "Up to 3 calendars in each",
+            "Updates every 12 hours",
+        ],
+    ),
+    (
+        User.SubscriptionTier.BUSINESS,
+        [
+            "5 merged calendars",
+            "Up to 5 calendars in each",
+            "Choose how often they update",
+            "Event labels, titles and filters",
+            "Option to remove MergeCal branding",
+        ],
+    ),
+    (
+        User.SubscriptionTier.SUPPORTER,
+        [
+            "Unlimited merged calendars",
+            "Unlimited calendars in each",
+            "Embed them on your website",
+            "Everything in Business",
+        ],
+    ),
+]
+
+
+class PricingView(TemplateView):
+    template_name = "billing/pricing.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["price_table_id"] = settings.STRIPE_PRICE_TABLE_ID
-        ctx["stripe_public_key"] = settings.STRIPE_PUBLIC_KEY
-        if self.request.user.is_authenticated:
-            customer = self.request.user.djstripe_customers.first()
-            customer_session = stripe.CustomerSession.create(
-                customer=customer.id,
-                components={"pricing_table": {"enabled": True}},
-            )
-            ctx["customer_session_id"] = customer_session.client_secret
-
         user = self.request.user
+        interval = "year" if self.request.GET.get("billing") == "year" else "month"
+
+        subscription = None
         if user.is_authenticated:
-            logger.info(
-                "User accessed pricing table",
-                extra={
-                    "event": LogEvent.PAGE_VIEW,
-                    "view_type": "pricing",
-                    "user_id": user.pk,
-                    "username": user.username,
-                    "email": user.email,
-                    "current_tier": user.subscription_tier,
-                },
+            subscription = live_subscription(user)
+
+        prices = {
+            price.product.name: price
+            for price in plan_prices()
+            if price.recurring["interval"] == interval
+        }
+        offers = []
+        for tier, features in PLANS:
+            price = prices.get(tier.label)
+            if not price:
+                logger.error(
+                    "Plan has no active price",
+                    extra={
+                        "event": LogEvent.BILLING_ERROR,
+                        "error_type": "no-price",
+                        "plan_name": tier.label,
+                        "interval": interval,
+                    },
+                )
+                continue
+            on_this_product = bool(
+                subscription and subscription.plan.product_id == price.product_id,
             )
-        else:
-            logger.info(
-                "Anonymous user accessed pricing table",
-                extra={"event": LogEvent.PAGE_VIEW, "view_type": "pricing"},
+            is_current = on_this_product and subscription.plan.id == price.id
+            offers.append(
+                PlanOffer(
+                    name=tier.label.removesuffix(" Tier"),
+                    price=price,
+                    amount=price.unit_amount // 100,
+                    features=features,
+                    is_current=is_current,
+                    is_current_plan_other_interval=on_this_product and not is_current,
+                ),
             )
 
+        ctx["interval"] = interval
+        ctx["offers"] = offers
+        ctx["subscription"] = subscription
+        ctx["plan_name"] = (
+            subscription.plan.product.name.removesuffix(" Tier")
+            if subscription
+            else None
+        )
+        ctx["trial_ends"] = (
+            english_date(subscription.trial_end)
+            if subscription and subscription.trial_end
+            else None
+        )
+        ctx["needs_card"] = bool(subscription and not has_card(subscription))
+        logger.info(
+            "Pricing page viewed",
+            extra={
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "pricing",
+                "user_id": user.pk,
+                "email": user.email if user.is_authenticated else None,
+                "subscription_status": subscription.status if subscription else None,
+            },
+        )
         return ctx
+
+
+@login_required
+@require_POST
+def choose_plan(request: HttpRequest) -> HttpResponse:
+    user = request.user
+    price = get_object_or_404(plan_prices(), id=request.POST.get("price", ""))
+    back_url = request.build_absolute_uri(reverse("pricing"))
+    done_url = request.build_absolute_uri(reverse("billing:checkout_session_success"))
+
+    subscription = refresh_live_subscription(user)
+    logger.info(
+        "User chose a plan",
+        extra={
+            "event": LogEvent.PLAN_CHOSEN,
+            "user_id": user.pk,
+            "email": user.email,
+            "plan_name": price.product.name,
+            "interval": price.recurring["interval"],
+            "subscription_status": subscription.status if subscription else None,
+        },
+    )
+    if subscription:
+        return redirect("billing:manage_billing")
+    return redirect(checkout_url(user, price, back_url=back_url, done_url=done_url))
 
 
 class ManageBillingView(LoginRequiredMixin, RedirectView):

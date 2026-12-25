@@ -10,7 +10,7 @@ from django.views.generic.base import RedirectView
 from health_check.views import HealthCheckView
 from redis.asyncio import Redis
 
-from mergecalweb.billing.views import PricingTableView
+from mergecalweb.billing.views import PricingView
 from mergecalweb.blog.sitemaps import BlogSitemap
 from mergecalweb.calendars.views import url_validator
 from mergecalweb.core.sitemaps import StaticViewSitemap
@@ -59,7 +59,7 @@ urlpatterns = [
         name="calendars",
     ),
     path("billing/", include("mergecalweb.billing.urls", namespace="billing")),
-    path("pricing/", PricingTableView.as_view(), name="pricing"),
+    path("pricing/", PricingView.as_view(), name="pricing"),
     path("blog/", include("mergecalweb.blog.urls", namespace="blog")),
     path("validator/", url_validator, name="url_validator"),
     path("tz_detect/", include("tz_detect.urls")),

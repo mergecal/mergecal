@@ -34,6 +34,7 @@ class LogEvent:
     STRIPE_CUSTOMER_CREATED = "stripe-customer-created"
     STRIPE_CUSTOMER_ATTACHED = "stripe-customer-attached"
     TRIAL_ENDING = "trial-ending"
+    PLAN_CHOSEN = "plan-chosen"
     CHECKOUT_COMPLETED = "checkout-completed"
     PAYMENT_METHOD_ATTACHED = "payment-method-attached"
     INVOICE_EVENT = "invoice-event"  # Use with "invoice_type": "paid"/"failed"

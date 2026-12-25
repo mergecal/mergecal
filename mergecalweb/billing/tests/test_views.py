@@ -17,37 +17,6 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.django_db
-def test_pricing_page_for_anonymous_user_prompts_sign_in(client: Client) -> None:
-    response = client.get(reverse("pricing"))
-
-    assert response.status_code == HTTPStatus.OK
-    assert "customer-session-client-secret" not in response.content.decode()
-    assert reverse("account_login") in response.content.decode()
-
-
-@pytest.mark.django_db
-def test_pricing_page_for_signed_in_user_passes_customer_session(
-    client: Client,
-    http: responses.RequestsMock,
-    user: User,
-) -> None:
-    customer = Customer.objects.create(id="cus_pricing_test", subscriber=user)
-    client.force_login(user)
-    sessions = http.post(
-        "https://api.stripe.com/v1/customer_sessions",
-        json={"object": "customer_session", "client_secret": "cuss_secret_test"},
-    )
-
-    response = client.get(reverse("pricing"))
-
-    assert response.status_code == HTTPStatus.OK
-    assert (
-        'customer-session-client-secret="cuss_secret_test"' in response.content.decode()
-    )
-    assert parse_qs(sessions.calls[0].request.body)["customer"] == [customer.id]
-
-
-@pytest.mark.django_db
 def test_manage_billing_redirects_to_stripe_portal(
     client: Client,
     http: responses.RequestsMock,

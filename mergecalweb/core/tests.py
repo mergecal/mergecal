@@ -186,7 +186,7 @@ def pricing_view_records(client, caplog, **headers):
     caplog.handler.addFilter(RequestContextFilter())
     with caplog.at_level("INFO", logger="mergecalweb.billing"):
         client.get(reverse("pricing"), headers=headers)
-    return [r for r in caplog.records if r.name == "mergecalweb.billing.views"]
+    return [r for r in caplog.records if getattr(r, "view_type", None) == "pricing"]
 
 
 @pytest.mark.django_db

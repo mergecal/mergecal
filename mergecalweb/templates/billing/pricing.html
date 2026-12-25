@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Pricing | MergeCal
+{% endblock title %}
+{% block content %}
+  <div class="container py-5">
+    <div class="text-center mb-4">
+      <h1>
+        {% if subscription %}
+          Change your plan
+        {% elif user.is_authenticated %}
+          Pick a plan
+        {% else %}
+          Simple pricing
+        {% endif %}
+      </h1>
+      <p class="lead text-body-secondary mb-0">
+        {% if subscription.status == "trialing" %}
+          You're trying {{ plan_name }} until {{ trial_ends }}.
+        {% elif subscription %}
+          You'll see exactly what you'll pay before you confirm.
+        {% elif user.is_authenticated %}
+          Your calendars and settings are saved. They start updating again as soon as you subscribe.
+        {% else %}
+          Try Business free for 14 days. No card needed.
+        {% endif %}
+      </p>
+    </div>
+    <ul class="nav nav-pills justify-content-center mb-4">
+      <li class="nav-item">
+        <a class="nav-link {% if interval == 'month' %}active{% endif %}"
+           {% if interval == 'month' %}aria-current="page"{% endif %}
+           href="{% url 'pricing' %}">Monthly</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if interval == 'year' %}active{% endif %}"
+           {% if interval == 'year' %}aria-current="page"{% endif %}
+           href="{% url 'pricing' %}?billing=year">Yearly, 2 months free</a>
+      </li>
+    </ul>
+    <div class="row row-cols-1 row-cols-lg-3 g-4 justify-content-center">
+      {% for offer in offers %}
+        <div class="col">
+          <div class="card h-100 {% if offer.is_current or not subscription and offer.name == 'Business' %}border-primary{% endif %}">
+            <div class="card-body p-4 d-flex flex-column">
+              <h2 class="h4">{{ offer.name }}</h2>
+              <p class="fs-2 fw-semibold mb-4">
+                ${{ offer.amount }} <span class="fs-6 fw-normal text-body-secondary">a {{ interval }}</span>
+              </p>
+              <ul class="list-unstyled d-grid gap-2 mb-4">
+                {% for feature in offer.features %}
+                  <li class="d-flex">
+                    <i class="bi bi-check2 text-primary me-2" aria-hidden="true"></i>{{ feature }}
+                  </li>
+                {% endfor %}
+              </ul>
+              <div class="mt-auto">
+                {% if not user.is_authenticated %}
+                  <a href="{% url 'account_signup' %}" class="btn btn-primary w-100">Start free trial</a>
+                {% elif offer.is_current and subscription.cancel_at_period_end %}
+                  <a href="{% url 'billing:manage_billing' %}"
+                     class="btn btn-primary w-100">Keep {{ offer.name }}</a>
+                {% elif offer.is_current and subscription.status == "past_due" %}
+                  <a href="{% url 'billing:add_card' %}" class="btn btn-primary w-100">Update your card</a>
+                {% elif offer.is_current and subscription.status == "trialing" and needs_card %}
+                  <a href="{% url 'billing:add_card' %}" class="btn btn-primary w-100">Add a card to keep {{ offer.name }}</a>
+                {% elif offer.is_current %}
+                  <button type="button" class="btn btn-outline-secondary w-100" disabled>Your current plan</button>
+                {% else %}
+                  <form method="post" action="{% url 'billing:choose_plan' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="price" value="{{ offer.price.id }}" />
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                      {% if subscription.status == "trialing" %}
+                        Switch and pay today
+                      {% elif offer.is_current_plan_other_interval %}
+                        Switch to {{ interval }}ly
+                      {% elif subscription %}
+                        Switch to {{ offer.name }}
+                      {% else %}
+                        Choose {{ offer.name }}
+                      {% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% if subscription.status == "trialing" %}
+      <p class="text-center text-body-secondary mt-4 mb-0">
+        Switching plans ends your trial and charges you today.
+        {% if needs_card %}Adding a card doesn't: you pay when the trial ends.{% endif %}
+      </p>
+    {% endif %}
+  </div>
+{% endblock content %}

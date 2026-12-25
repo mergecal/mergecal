@@ -4,14 +4,30 @@ from typing import TYPE_CHECKING
 
 import stripe
 from djstripe.models import Customer
+from djstripe.models import Price
 from djstripe.models import Subscription
 
+from mergecalweb.users.models import User
+
 if TYPE_CHECKING:
-    from mergecalweb.users.models import User
+    from django.db.models import QuerySet
 
 # Stripe keeps retrying the card for about two weeks while a subscription is
 # past_due, then cancels it. Access ends with the cancellation.
 LIVE_STATUSES = ["active", "trialing", "past_due"]
+
+
+def plan_prices() -> QuerySet[Price]:
+    return Price.objects.filter(
+        active=True,
+        type="recurring",
+        product__active=True,
+        product__name__in=[
+            User.SubscriptionTier.PERSONAL.label,
+            User.SubscriptionTier.BUSINESS.label,
+            User.SubscriptionTier.SUPPORTER.label,
+        ],
+    ).select_related("product")
 
 
 def billing_customer(user: User) -> Customer:
@@ -63,5 +79,17 @@ def add_card_url(subscription: Subscription, *, back_url: str, done_url: str) ->
                 "redirect": {"return_url": done_url},
             },
         },
+    )
+    return session.url
+
+
+def checkout_url(user: User, price: Price, *, back_url: str, done_url: str) -> str:
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        customer=billing_customer(user).id,
+        line_items=[{"price": price.id, "quantity": 1}],
+        allow_promotion_codes=True,
+        success_url=done_url,
+        cancel_url=back_url,
     )
     return session.url
