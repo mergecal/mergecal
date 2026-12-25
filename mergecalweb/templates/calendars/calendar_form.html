@@ -119,11 +119,11 @@
         </div>
         <div class="card-body">
           <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-sm table-hover">
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>URL</th>
+                  <th class="d-none d-md-table-cell">URL</th>
                   <th>Customizations</th>
                   <th>Actions</th>
                 </tr>
@@ -132,10 +132,8 @@
                 {% for source in calendar.calendarOf.all %}
                   <tr>
                     <td>{{ source.name }}</td>
-                    <td>
-                      <a href="{{ source.url }}"
-                         target="_blank"
-                         class="text-truncate d-inline-block">{{ source.url }}</a>
+                    <td class="d-none d-md-table-cell text-break">
+                      <a href="{{ source.url }}" target="_blank">{{ source.url }}</a>
                     </td>
                     <td>
                       <div class="d-flex gap-1 justify-content-end">
@@ -179,15 +177,11 @@
                     <td>
                       <div class="btn-group" role="group">
                         <a href="{% url 'calendars:source_edit' source.id %}"
-                           class="btn btn-sm btn-primary">
-                          <i class="bi bi-pencil"></i> Edit
-                        </a>
+                           class="btn btn-sm btn-primary">Edit</a>
                         <button type="button"
                                 class="btn btn-sm btn-danger"
                                 data-bs-toggle="modal"
-                                data-bs-target="#deleteSourceModal{{ source.id }}">
-                          <i class="bi bi-trash"></i> Delete
-                        </button>
+                                data-bs-target="#deleteSourceModal{{ source.id }}">Delete</button>
                       </div>
                     </td>
                   </tr>

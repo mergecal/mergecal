@@ -89,7 +89,7 @@
               <p>
                 <strong>Update Frequency:</strong>
                 {% if user.can_set_update_frequency %}
-                  {{ calendar.update_frequency_hours }} hours
+                  {{ calendar.update_frequency_label }}
                 {% else %}
                   Default (12 hours)
                 {% endif %}
