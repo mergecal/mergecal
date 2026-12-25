@@ -1,5 +1,6 @@
 # Agent Handbook
 - Claude Code web sessions are provisioned by `.claude/hooks/session-start.sh`. Redis/Celery aren't needed for tests. Run tools through `uv run` there (`uv run pytest`, `uv run mypy ...`).
+- To run the whole app in a cloud session, use the `run-app` skill: `.claude/skills/run-app/start.sh`.
 - MergeCal merges iCal feeds; Django 5.2, Postgres, Redis, Celery. Frontend is Django templates with Bootstrap 5 and crispy forms.
 - Never fetch calendar URLs (mergecal.org/calendars/*, source ICS feeds, any user-shared ICS link), even ones that look public: they contain private user data. If you need to inspect ICS content, ask for a sanitized excerpt.
 - Core app `mergecalweb/calendars/`: `models.py` enforces tier limits; `services/` orchestrate merging.
