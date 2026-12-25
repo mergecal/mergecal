@@ -133,6 +133,32 @@ class SourceForm(ModelForm):
     class Meta:
         model = Source
         field_classes = {"url": FeedURLField}
+        labels = {
+            "name": "Name",
+            "url": "Calendar link",
+            "custom_prefix": "Label its events",
+            "include_title": "Title",
+            "include_description": "Description",
+            "include_location": "Location",
+            "exclude_keywords": "Skip events with these words",
+        }
+        help_texts = {
+            "name": "What to call this calendar, such as Work or School.",
+            "url": (
+                "The link your calendar app gives you for sharing or subscribing. "
+                '<a href="#find-your-link">Where do I find this?</a>'
+            ),
+            "custom_prefix": (
+                'With the label Work, "Team lunch" shows as "Work: Team lunch".'
+            ),
+            "include_title": "",
+            "include_description": "",
+            "include_location": "",
+            "exclude_keywords": (
+                "Separate words with commas. Events with any of them in the title "
+                "are left out."
+            ),
+        }
         fields = (
             "name",
             "url",
@@ -158,22 +184,25 @@ class SourceForm(ModelForm):
         for field in premium_fields:
             if not self.calendar.owner.can_customize_sources:
                 self.fields[field].disabled = True
-                self.fields[
-                    field
-                ].help_text = "Available on Business and Supporter plans"
 
         self.helper.layout = Layout(
             Field("name", css_class="form-control"),
             Field("url", css_class="form-control"),
+            HTML("{% include 'calendars/_customize_heading.html' %}"),
+            Field("custom_prefix", css_class="form-control"),
+            HTML('<p class="mb-2">Show on each event</p>'),
             Div(
                 Field("include_title"),
                 Field("include_description"),
                 Field("include_location"),
-                Field("custom_prefix", css_class="form-control"),
-                Field("exclude_keywords", css_class="form-control"),
-                css_class="premium-fields",
+                css_class="d-flex flex-wrap column-gap-4",
             ),
-            Submit("submit", "Save", css_class="btn btn-primary"),
+            Field("exclude_keywords", css_class="form-control", rows=2),
+            Submit(
+                "submit",
+                "Save" if self.instance.pk else "Add calendar",
+                css_class="btn btn-primary",
+            ),
         )
 
     def clean(self):

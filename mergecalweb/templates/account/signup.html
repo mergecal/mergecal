@@ -1,0 +1,26 @@
+{% extends "account/signup.html" %}
+
+{% block content %}
+  <p class="alert alert-info">
+    Your 14-day free trial needs no card. After that, plans start from $2 a month. <a href="{% url 'pricing' %}" class="alert-link">See plans</a>
+  </p>
+  {{ block.super }}
+{% endblock content %}
+{% block page_javascript %}
+  {{ block.super }}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const password = document.getElementById('id_password1');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-link btn-sm p-0 mt-1';
+      button.textContent = 'Show password';
+      button.addEventListener('click', () => {
+        const show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        button.textContent = show ? 'Hide password' : 'Show password';
+      });
+      password.after(button);
+    });
+  </script>
+{% endblock page_javascript %}

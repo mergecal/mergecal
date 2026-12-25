@@ -17,9 +17,7 @@ def test_confirming_email_after_signup_signs_the_user_in(
         reverse("account_signup"),
         {
             "email": "new-user@example.com",
-            "username": "new-user",
             "password1": "a-long-test-passphrase",
-            "password2": "a-long-test-passphrase",
         },
     )
     assert SESSION_KEY not in client.session
@@ -54,3 +52,23 @@ def test_failed_welcome_email_does_not_stop_the_first_login(
 
     user.refresh_from_db()
     assert user.subscription_tier == User.SubscriptionTier.BUSINESS
+
+
+@pytest.mark.django_db
+def test_signup_page_asks_for_little(client):
+    response = client.get(reverse("account_signup"))
+
+    visible = [
+        field.name
+        for field in response.context["form"].visible_fields()
+        if field.name != "phone_number"
+    ]
+    assert visible == ["email", "password1"]
+
+
+@pytest.mark.django_db
+def test_signup_page_says_what_it_costs(client):
+    html = client.get(reverse("account_signup")).content.decode()
+
+    assert "14-day free trial" in html
+    assert "from $2 a month" in html

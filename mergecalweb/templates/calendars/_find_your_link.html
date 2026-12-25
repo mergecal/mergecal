@@ -1,0 +1,72 @@
+<div class="card shadow-sm mb-4" id="find-your-link">
+  <div class="card-body">
+    <h2 class="card-title h4 mb-3">Where to find your link</h2>
+    {% if form.url.errors %}
+      <p>
+        <strong>That link didn't work. Pick your app to see where the right one is.</strong>
+      </p>
+    {% endif %}
+    <details class="mb-2">
+      <summary>Google Calendar</summary>
+      <ol class="small mt-2">
+        <li>
+          On a computer, open <a href="https://calendar.google.com/calendar/r/settings"
+    target="_blank"
+    rel="noopener">Google Calendar's settings</a>. The phone app doesn't show the link.
+        </li>
+        <li>Under "Settings for my calendars", pick your calendar.</li>
+        <li>Scroll to "Integrate calendar" and copy the "Secret address in iCal format".</li>
+      </ol>
+      <p class="small text-muted">
+        If the secret address is missing on a work or school account, your admin may have turned it off.
+      </p>
+    </details>
+    <details class="mb-2">
+      <summary>Another app or website</summary>
+      <p class="small mt-2">
+        Look for "Subscribe", "iCal" or "ICS" in its calendar or sharing settings, and copy that link. We also have guides for <a href="{% url 'meetup' %}" target="_blank">Meetup</a> and <a href="{% url 'twitch' %}" target="_blank">Twitch</a>.
+      </p>
+    </details>
+    <details class="mb-2">
+      <summary>Outlook</summary>
+      <ol class="small mt-2">
+        <li>Open Outlook in your browser and go to Settings, Calendar, then Shared calendars.</li>
+        <li>Under "Publish a calendar", pick your calendar and "Can view all details", then Publish.</li>
+        <li>Copy the ICS link, not the HTML one.</li>
+      </ol>
+      <p class="small text-muted">Anyone who has this link can see the calendar.</p>
+    </details>
+    <details class="mb-2">
+      <summary>Apple Calendar (iCloud)</summary>
+      <ol class="small mt-2">
+        <li>On your iPhone, open Calendar and tap Calendars.</li>
+        <li>Tap the info button next to your iCloud calendar.</li>
+        <li>Turn on Public Calendar, then tap Share Link and copy it.</li>
+      </ol>
+      <p class="small text-muted">Anyone who has this link can see the calendar.</p>
+    </details>
+    <details class="mb-2">
+      <summary>Airbnb, Booking.com or Vrbo</summary>
+      <ul class="small mt-2">
+        <li>
+          <strong>Airbnb:</strong> open your listing's calendar, then Availability. Click "Connect to another website" and copy the Airbnb calendar link.
+        </li>
+        <li>
+          <strong>Booking.com:</strong> in the extranet, open Rates &amp; Availability, then Calendar. Click "Sync calendars" and copy the link for exporting.
+        </li>
+        <li>
+          <strong>Vrbo:</strong> open your property's calendar, then Settings and Availability. Click "Connect calendars", then "Export calendar", and copy the URL.
+        </li>
+      </ul>
+      <p class="small text-muted">Each property has its own link, so add them one at a time.</p>
+    </details>
+    <details class="mb-2">
+      <summary>TeamSnap</summary>
+      <ol class="small mt-2">
+        <li>Open TeamSnap in your browser and go to your team's Schedule.</li>
+        <li>Open Settings, then "Sync Calendar / Export".</li>
+        <li>Copy the calendar link.</li>
+      </ol>
+    </details>
+  </div>
+</div>
