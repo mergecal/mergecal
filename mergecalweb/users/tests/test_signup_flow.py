@@ -36,3 +36,11 @@ def test_signup_page_asks_for_little(client):
         if field.name != "phone_number"
     ]
     assert visible == ["email", "password1"]
+
+
+@pytest.mark.django_db
+def test_signup_page_says_what_it_costs(client):
+    html = client.get(reverse("account_signup")).content.decode()
+
+    assert "14-day free trial" in html
+    assert "from $2 a month" in html
