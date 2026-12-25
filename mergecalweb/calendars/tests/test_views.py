@@ -114,20 +114,28 @@ class TestCalendarCreate:
             (-300, "America/New_York"),
         ],
     )
-    def test_timezone_defaults_to_the_browsers_zone(
+    def test_new_calendar_uses_the_browsers_zone(
         self,
         client: Client,
         detected: str | int,
         expected: str,
     ) -> None:
-        login(client, UserFactory(), User.SubscriptionTier.BUSINESS)
+        user = UserFactory()
+        login(client, user, User.SubscriptionTier.BUSINESS)
         session = client.session
         session["detected_tz"] = detected
         session.save()
 
+        client.post(reverse("calendars:calendar_create"), {"name": "Team"})
+
+        assert user.calendar_set.get().timezone == expected
+
+    def test_only_asks_for_a_name(self, client: Client) -> None:
+        login(client, UserFactory(), User.SubscriptionTier.BUSINESS)
+
         response = client.get(reverse("calendars:calendar_create"))
 
-        assert response.context["form"]["timezone"].value() == expected
+        assert list(response.context["form"].fields) == ["name"]
 
 
 class TestCalendarUpdate:

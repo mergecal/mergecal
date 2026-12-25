@@ -10,6 +10,22 @@ from .models import Calendar
 from .models import Source
 
 
+class NewCalendarForm(ModelForm):
+    class Meta:
+        model = Calendar
+        fields = ("name",)
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop("user")
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+    def clean(self):
+        self.instance.owner = self.user
+        return super().clean()
+
+
 class CalendarForm(ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop("user", None)

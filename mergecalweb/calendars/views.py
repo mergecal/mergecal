@@ -26,6 +26,7 @@ from django.views.generic import UpdateView
 
 from mergecalweb.calendars.cache import invalidate_calendar_cache
 from mergecalweb.calendars.forms import CalendarForm
+from mergecalweb.calendars.forms import NewCalendarForm
 from mergecalweb.calendars.forms import SourceForm
 from mergecalweb.calendars.models import Calendar
 from mergecalweb.calendars.models import Source
@@ -79,7 +80,7 @@ class UserCalendarListView(LoginRequiredMixin, ListView):
 
 class CalendarCreateView(LoginRequiredMixin, CreateView):
     model = Calendar
-    form_class = CalendarForm
+    form_class = NewCalendarForm
     template_name = "calendars/calendar_form.html"
     slug_field = "uuid"
     slug_url_kwarg = "uuid"
@@ -89,16 +90,12 @@ class CalendarCreateView(LoginRequiredMixin, CreateView):
         kwargs["user"] = self.request.user
         return kwargs
 
-    def get_initial(self):
-        initial = super().get_initial()
+    def form_valid(self, form):
         # tz_detect stores an IANA name, or a bare UTC offset when the browser
         # doesn't report one.
         detected = self.request.session.get("detected_tz")
         if detected in dict(Calendar.TIMEZONE_CHOICES):
-            initial["timezone"] = detected
-        return initial
-
-    def form_valid(self, form):
+            form.instance.timezone = detected
         messages.success(self.request, "Calendar created successfully.")
         user = self.request.user
         calendar = form.instance
