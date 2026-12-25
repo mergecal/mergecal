@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
     import responses
     from django.http import HttpResponse
+    from djstripe.models import Subscription
 
 SUBSCRIPTION_EVENTS = ["customer.subscription.created", "customer.subscription.updated"]
 
@@ -175,3 +176,33 @@ def test_subscription_webhook_for_unknown_product_keeps_tier(
     assert response.status_code == HTTPStatus.OK
     user.refresh_from_db()
     assert user.subscription_tier == User.SubscriptionTier.PERSONAL
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "event_type",
+    ["customer.subscription.deleted", "customer.subscription.updated"],
+)
+def test_losing_one_subscription_keeps_tier_of_the_other(  # noqa: PLR0913, PLR0917
+    http: responses.RequestsMock,
+    send_stripe_webhook: Callable[[dict], HttpResponse],
+    stripe_event: Callable[[str], dict],
+    stored_subscription: Callable[..., Subscription],
+    user: User,
+    event_type: str,
+) -> None:
+    event = stripe_event(event_type)
+    event["data"]["object"]["status"] = "canceled"
+    prepare_subscription_event(http, event, user, User.SubscriptionTier.BUSINESS.label)
+    stored_subscription(
+        user,
+        User.SubscriptionTier.SUPPORTER,
+        id="sub_still_live",
+        customer=event["data"]["object"]["customer"],
+        status="active",
+    )
+
+    send_stripe_webhook(event)
+
+    user.refresh_from_db()
+    assert user.subscription_tier == User.SubscriptionTier.SUPPORTER

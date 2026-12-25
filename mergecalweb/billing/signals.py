@@ -19,6 +19,7 @@ from djstripe.models import Subscription
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
 from mergecalweb.billing.services import LIVE_STATUSES
+from mergecalweb.billing.services import live_subscription
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
 
@@ -28,6 +29,9 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
 def update_user_subscription_tier(user: User, subscription: Subscription) -> None:
+    if subscription.status not in LIVE_STATUSES:
+        subscription = live_subscription(user) or subscription
+
     new_tier = None
     if subscription.status in LIVE_STATUSES:
         match subscription.plan.product.name:
@@ -305,6 +309,11 @@ def handle_subscription_end(
                 "webhook_type": event.type,
             },
         )
+        return
+
+    remaining = live_subscription(user)
+    if remaining:
+        update_user_subscription_tier(user, remaining)
         return
 
     old_tier = user.subscription_tier
