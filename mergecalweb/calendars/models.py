@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.template.defaultfilters import pluralize
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from icalendar import Calendar as Ical
@@ -44,6 +45,15 @@ GOOGLE_CALENDAR_LINK_MESSAGE = (
     'copy the "Secret address in iCal format" (or the "Public address in iCal '
     'format" if the calendar is public), and paste that link here.'
 )
+
+
+def describe_frequency(seconds: int) -> str:
+    count, unit = seconds, "second"
+    if seconds and seconds % 3600 == 0:
+        count, unit = seconds // 3600, "hour"
+    elif seconds and seconds % 60 == 0:
+        count, unit = seconds // 60, "minute"
+    return f"{count} {unit}{pluralize(count)}"
 
 
 def validate_ical_url(url):
@@ -295,12 +305,8 @@ class Calendar(TimeStampedModel):
         logger.debug("Calendar validation successful: name=%s", self.name)
 
     @property
-    def update_frequency_hours(self):
-        return self.update_frequency_seconds // 3600
-
-    @update_frequency_hours.setter
-    def update_frequency_hours(self, hours):
-        self.update_frequency_seconds = hours * 3600
+    def update_frequency_label(self) -> str:
+        return describe_frequency(self.update_frequency_seconds)
 
     @property
     def effective_update_frequency(self):

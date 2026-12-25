@@ -20,6 +20,7 @@ from mergecalweb.core.logging_events import LogEvent
 from .models import GOOGLE_CALENDAR_LINK_MESSAGE
 from .models import Calendar
 from .models import Source
+from .models import describe_frequency
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,9 @@ class NewCalendarForm(ModelForm):
     def clean(self):
         self.instance.owner = self.user
         return super().clean()
+
+
+UPDATE_FREQUENCIES = [300, 600, 900, 1800, 3600, 10800, 21600, 43200, 86400]
 
 
 class CalendarForm(ModelForm):
@@ -71,6 +75,17 @@ class CalendarForm(ModelForm):
             ),
         )
 
+        current = self.instance.update_frequency_seconds
+        self.fields["update_frequency_seconds"] = forms.TypedChoiceField(
+            label="Update frequency",
+            choices=[
+                (seconds, describe_frequency(seconds))
+                for seconds in sorted({*UPDATE_FREQUENCIES, current})
+            ],
+            coerce=int,
+            initial=current,
+            help_text="How often to check your calendars for changes.",
+        )
         if not self.user.can_set_update_frequency:
             self.fields["update_frequency_seconds"].disabled = True
         if not self.user.can_remove_branding:
