@@ -18,6 +18,7 @@ def test_confirming_email_after_signup_signs_the_user_in(client):
         },
     )
     assert SESSION_KEY not in client.session
+    assert len(mail.outbox) == 1
     [confirmation_url] = re.findall(
         r"https?://\S+/confirm-email/\S+/",
         "\n".join(message.body for message in mail.outbox),
@@ -26,3 +27,5 @@ def test_confirming_email_after_signup_signs_the_user_in(client):
     client.post(confirmation_url)
 
     assert SESSION_KEY in client.session
+    welcome = mail.outbox[-1]
+    assert "Welcome to MergeCal" in welcome.subject

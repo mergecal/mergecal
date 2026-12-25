@@ -47,8 +47,8 @@ def upgrade_subscription_email(
 ) -> int:
     """
     Send subscription upgrade/change confirmation email.
-    Skips sending if user just signed up (within 1 hour) since welcome
-    email was already sent via signup signal.
+    Skips sending if user just signed up (within 1 hour), since the
+    welcome email covers the start of the trial.
     """
     # Check if user signed up recently (within 1 hour)
     one_hour_seconds = 3600
@@ -56,7 +56,6 @@ def upgrade_subscription_email(
     is_new_user = time_since_signup.total_seconds() < one_hour_seconds
 
     if is_new_user:
-        # Welcome email already sent via allauth signup signal
         logger.info(
             "Skipping subscription email for new user (welcome already sent)",
             extra={

@@ -17,6 +17,7 @@ from djstripe.models import Price
 from djstripe.models import Subscription
 
 from mergecalweb.billing.emails import send_trial_ending_email
+from mergecalweb.billing.emails import send_welcome_email
 from mergecalweb.billing.emails import upgrade_subscription_email
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
@@ -129,6 +130,7 @@ def create_stripe_customer(
                     "trial_days": 14,
                 },
             )
+            send_welcome_email(user, User.SubscriptionTier.BUSINESS)
 
 
 @djstripe_receiver("customer.subscription.trial_will_end")
