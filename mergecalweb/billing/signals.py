@@ -176,7 +176,7 @@ def handle_trial_will_end(sender: Any, event: Event, **kwargs: dict[str, Any]) -
         },
     )
 
-    send_trial_ending_email(user)
+    send_trial_ending_email(user, subscription.trial_end)
 
 
 @djstripe_receiver("checkout.session.completed")

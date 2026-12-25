@@ -91,11 +91,11 @@ class TestEmailSystem:
 
     def test_trial_ending_email(self, user: User):
         """Test trial ending email sends correctly."""
-        send_trial_ending_email(user)
+        send_trial_ending_email(user, dt.datetime(2027, 1, 7, tzinfo=dt.UTC))
 
         assert len(mail.outbox) == 1
         sent_email = mail.outbox[0]
-        assert "trial is ending soon" in sent_email.subject
+        assert "trial ends on January 7" in sent_email.subject
         assert user.email in sent_email.to
         assert len(sent_email.alternatives) == 1
 

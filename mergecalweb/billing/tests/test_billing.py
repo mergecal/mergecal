@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 from django.core import mail
 from django.template.loader import render_to_string
+from django.urls import reverse
 from djstripe.models import Customer
 from djstripe.models import Event
 from djstripe.models import PaymentMethod
@@ -203,7 +204,10 @@ def test_trial_will_end_webhook_emails_subscriber(
     assert response.status_code == HTTPStatus.OK
     assert len(mail.outbox) == 1
     assert mail.outbox[0].to == [user.email]
-    assert mail.outbox[0].subject == "Your MergeCal trial is ending soon"
+    assert mail.outbox[0].subject == "Your MergeCal trial ends on December 4"
+    [(html, _)] = mail.outbox[0].alternatives
+    for content in (mail.outbox[0].body, html):
+        assert reverse("billing:add_card") in content
 
 
 @pytest.mark.parametrize(
