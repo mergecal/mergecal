@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 
 import pytest
@@ -5,6 +6,7 @@ from django.contrib.sites.models import Site
 
 from mergecalweb.calendars.forms import CalendarForm
 from mergecalweb.calendars.forms import SourceForm
+from mergecalweb.calendars.models import GOOGLE_CALENDAR_LINK_MESSAGE
 from mergecalweb.calendars.models import TWELVE_HOURS_IN_SECONDS
 from mergecalweb.calendars.tests.factories import CalendarFactory
 from mergecalweb.calendars.tests.factories import SourceFactory
@@ -14,6 +16,14 @@ from mergecalweb.users.tests.factories import UserFactory
 pytestmark = pytest.mark.django_db
 
 FEED_URL = "https://feeds.example.org/basic.ics"
+GOOGLE_EMBED_URL = (
+    "https://calendar.google.com/calendar/embed"
+    "?src=example%40group.calendar.google.com&ctz=America%2FNew_York"
+)
+GOOGLE_PUBLIC_FEED_URL = (
+    "https://calendar.google.com/calendar/ical/"
+    "example%40group.calendar.google.com/public/basic.ics"
+)
 Tier = User.SubscriptionTier
 LOCKED_TIERS = [Tier.FREE, Tier.PERSONAL]
 PREMIUM_TIERS = [Tier.BUSINESS, Tier.SUPPORTER]
@@ -279,3 +289,126 @@ class TestSourceForm:
         assert form.errors["url"] == [
             "The specified MergeCal calendar does not exist.",
         ]
+
+    def test_webcal_link_is_saved_as_https(self, calendar, feed):
+        webcal_url = FEED_URL.replace("https://", "webcal://")
+        form = SourceForm(data=source_data(url=webcal_url), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == FEED_URL
+
+    def test_google_calendar_page_link_is_saved_as_its_public_feed(
+        self,
+        calendar,
+        http,
+        test_calendars_dir,
+    ):
+        http.get(
+            GOOGLE_PUBLIC_FEED_URL,
+            body=(test_calendars_dir / "basic.ics").read_bytes(),
+        )
+        form = SourceForm(data=source_data(url=GOOGLE_EMBED_URL), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == GOOGLE_PUBLIC_FEED_URL
+
+    @pytest.mark.parametrize("status", [403, 404])
+    def test_private_google_calendar_asks_for_the_secret_address(
+        self,
+        calendar,
+        http,
+        status,
+    ):
+        http.get(GOOGLE_PUBLIC_FEED_URL, status=status)
+        form = SourceForm(data=source_data(url=GOOGLE_EMBED_URL), calendar=calendar)
+
+        assert not form.is_valid()
+        assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+
+    def test_google_being_down_does_not_blame_the_sharing_settings(
+        self,
+        calendar,
+        http,
+    ):
+        http.get(GOOGLE_PUBLIC_FEED_URL, status=503)
+        form = SourceForm(data=source_data(url=GOOGLE_EMBED_URL), calendar=calendar)
+
+        assert not form.is_valid()
+        assert form.errors["url"] == [
+            "The calendar server returned HTTP 503. Try again soon.",
+        ]
+
+    def test_google_calendar_page_without_an_id_is_rejected_without_fetching(
+        self,
+        calendar,
+        http,
+    ):
+        page_url = "https://calendar.google.com/calendar/u/0"
+        form = SourceForm(data=source_data(url=page_url), calendar=calendar)
+
+        assert not form.is_valid()
+        assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+
+    def test_google_calendar_page_with_an_id_we_cannot_read_raises_an_alert(
+        self,
+        calendar,
+        http,
+        caplog,
+    ):
+        page_url = "https://calendar.google.com/calendar/u/0?cid=c2VjcmV0LXRva2Vu&x=1"
+        form = SourceForm(data=source_data(url=page_url), calendar=calendar)
+
+        with caplog.at_level("WARNING", logger="mergecalweb.calendars.forms"):
+            assert not form.is_valid()
+
+        assert form.errors["url"] == [GOOGLE_CALENDAR_LINK_MESSAGE]
+        [record] = caplog.records
+        assert record.levelname == "ERROR"
+        assert record.host == "calendar.google.com"
+        assert record.id_source == "cid"
+        assert record.query_keys == ["cid", "x"]
+        assert record.exc_info
+        assert "c2VjcmV0LXRva2Vu" not in str(vars(record))
+        assert "c2VjcmV0LXRva2Vu" not in logging.Formatter().format(record)
+
+    def test_google_calendar_page_without_an_id_only_warns(
+        self,
+        calendar,
+        http,
+        caplog,
+    ):
+        page_url = "https://calendar.google.com/calendar/u/0/r/week"
+        form = SourceForm(data=source_data(url=page_url), calendar=calendar)
+
+        with caplog.at_level("WARNING", logger="mergecalweb.calendars.forms"):
+            assert not form.is_valid()
+
+        [record] = caplog.records
+        assert record.levelname == "WARNING"
+
+    def test_google_secret_address_is_fetched_as_written(
+        self,
+        calendar,
+        http,
+        test_calendars_dir,
+    ):
+        private_feed_url = (
+            "https://calendar.google.com/calendar/ical/"
+            "example%40group.calendar.google.com/private-0123abcd/basic.ics"
+        )
+        http.get(private_feed_url, body=(test_calendars_dir / "basic.ics").read_bytes())
+        form = SourceForm(data=source_data(url=private_feed_url), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == private_feed_url
+
+    def test_add_to_google_calendar_link_is_saved_as_the_feed_it_adds(
+        self,
+        calendar,
+        feed,
+    ):
+        add_link = "https://calendar.google.com/calendar/r?cid=webcal://feeds.example.org/basic.ics"
+        form = SourceForm(data=source_data(url=add_link), calendar=calendar)
+
+        assert form.is_valid(), form.errors
+        assert form.save().url == FEED_URL
