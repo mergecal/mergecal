@@ -4,6 +4,7 @@ from celery import shared_task
 from djstripe.models import Customer
 
 from config import celery_app
+from mergecalweb.billing.services import live_subscription
 from mergecalweb.billing.signals import update_user_subscription_tier
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
@@ -31,9 +32,7 @@ def update_stripe_subscription(self, user_id: int) -> None:
         )
         return
 
-    subscription = customer.subscriptions.filter(
-        status__in=["active", "trialing"],
-    ).first()
+    subscription = live_subscription(user)
     if not subscription:
         logger.warning(
             "User missing active Stripe subscription during update",

@@ -18,6 +18,7 @@ from djstripe.models import Subscription
 
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
+from mergecalweb.billing.services import LIVE_STATUSES
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
 
@@ -28,7 +29,7 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 def update_user_subscription_tier(user: User, subscription: Subscription) -> None:
     new_tier = None
-    if subscription.status in ["active", "trialing"]:
+    if subscription.status in LIVE_STATUSES:
         match subscription.plan.product.name:
             case User.SubscriptionTier.PERSONAL.label:
                 new_tier = User.SubscriptionTier.PERSONAL
