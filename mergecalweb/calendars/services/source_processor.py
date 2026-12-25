@@ -231,7 +231,9 @@ class SourceProcessor:
             return True
 
         exclude_keywords = [
-            kw.strip().lower() for kw in source.exclude_keywords.split(",")
+            kw.strip().lower()
+            for kw in source.exclude_keywords.split(",")
+            if kw.strip()
         ]
         event_title = event.get("summary", "").lower()
         return not any(kw in event_title for kw in exclude_keywords)

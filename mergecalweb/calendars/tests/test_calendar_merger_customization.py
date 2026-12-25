@@ -82,3 +82,21 @@ def test_calendar_merger_customizations(
     assert "BEGIN:VCALENDAR" in content
     assert "END:VCALENDAR" in content
     assert f"X-WR-CALNAME:{calendar.name}" in content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("exclude_keywords", ["meeting,", "meeting, ", ",meeting", ","])
+def test_stray_comma_in_exclude_keywords_keeps_other_events(
+    calendar: "Calendar",
+    mock_calendar_request: None,
+    exclude_keywords: str,
+) -> None:
+    calendar.owner.subscription_tier = calendar.owner.SubscriptionTier.BUSINESS
+    calendar.owner.save()
+    SourceFactory(
+        url="http://example.com/basic.ics",
+        calendar=calendar,
+        exclude_keywords=exclude_keywords,
+    )
+
+    assert "Basic Test Event" in CalendarMergerService(calendar).merge()
