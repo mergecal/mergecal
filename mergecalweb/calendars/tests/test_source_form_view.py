@@ -38,3 +38,28 @@ def test_add_source_asks_for_a_calendar_link(client):
 
     assert "Calendar link" in page
     assert "Feed URL" not in page
+
+
+@pytest.mark.django_db
+def test_add_source_shows_where_to_find_the_link(client):
+    page = add_source_page(client, User.SubscriptionTier.BUSINESS)
+
+    assert 'href="#find-your-link"' in page
+    assert 'id="find-your-link"' in page
+    assert "Secret address in iCal format" in page
+    assert "Publish a calendar" in page
+    assert "Public Calendar" in page
+    assert "Connect to another website" in page
+    assert "Sync Calendar / Export" in page
+    assert reverse("meetup") in page
+
+
+@pytest.mark.django_db
+def test_a_link_that_fails_points_to_the_steps(client):
+    calendar = CalendarFactory()
+    client.force_login(calendar.owner)
+    url = reverse("calendars:source_add", kwargs={"uuid": calendar.uuid})
+
+    page = client.post(url, {"name": "Work", "url": "not a link"}).content.decode()
+
+    assert "That link didn't work" in page

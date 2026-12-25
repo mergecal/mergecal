@@ -136,7 +136,10 @@ class SourceForm(ModelForm):
         labels = {"name": "Name", "url": "Calendar link"}
         help_texts = {
             "name": "What to call this calendar, such as Work or School.",
-            "url": "The link your calendar app gives you for sharing or subscribing.",
+            "url": (
+                "The link your calendar app gives you for sharing or subscribing. "
+                '<a href="#find-your-link">Where do I find this?</a>'
+            ),
         }
         fields = (
             "name",
