@@ -1,5 +1,3 @@
-# ruff: noqa: ERA001
-
 import logging
 
 import stripe
@@ -14,6 +12,7 @@ from django.views.generic import RedirectView
 from django.views.generic import TemplateView
 
 from mergecalweb.billing.services import add_card_url
+from mergecalweb.billing.services import billing_customer
 from mergecalweb.billing.services import live_subscription
 from mergecalweb.billing.services import refresh_live_subscription
 from mergecalweb.billing.signals import update_user_subscription_tier
@@ -65,9 +64,7 @@ class PricingTableView(TemplateView):
 
 class ManageBillingView(LoginRequiredMixin, RedirectView):
     def get_redirect_url(self, *args, **kwargs):
-        customer = self.request.user.djstripe_customers.first()
-        # if self.request.user.is_free_tier:
-        #     return reverse("pricing")
+        customer = billing_customer(self.request.user)
 
         return_url = self.request.build_absolute_uri(
             reverse("users:detail", kwargs={"username": self.request.user.username}),

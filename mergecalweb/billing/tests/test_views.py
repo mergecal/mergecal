@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from http import HTTPStatus
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 from urllib.parse import parse_qs
 
 import pytest
@@ -70,6 +71,28 @@ def test_manage_billing_redirects_to_stripe_portal(
         "http://testserver"
         + reverse("users:detail", kwargs={"username": user.username}),
     ]
+
+
+@pytest.mark.django_db
+def test_manage_billing_creates_a_missing_stripe_customer(
+    client: Client,
+    http: responses.RequestsMock,
+    user: User,
+) -> None:
+    client.force_login(user)
+    sessions = http.post(
+        "https://api.stripe.com/v1/billing_portal/sessions",
+        json={"object": "billing_portal.session", "url": "https://billing.stripe.com"},
+    )
+
+    with patch.object(
+        Customer,
+        "get_or_create",
+        return_value=(Customer(id="cus_new"), True),
+    ):
+        client.post(reverse("billing:manage_billing"))
+
+    assert parse_qs(sessions.calls[0].request.body)["customer"] == ["cus_new"]
 
 
 @pytest.mark.django_db

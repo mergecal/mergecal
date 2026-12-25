@@ -14,6 +14,10 @@ if TYPE_CHECKING:
 LIVE_STATUSES = ["active", "trialing", "past_due"]
 
 
+def billing_customer(user: User) -> Customer:
+    return user.djstripe_customers.first() or Customer.get_or_create(subscriber=user)[0]
+
+
 def live_subscription(user: User) -> Subscription | None:
     return (
         Subscription.objects.filter(
