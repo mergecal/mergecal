@@ -75,7 +75,7 @@ class TestEmailSystem:
         assert "abe@mergecal.org" in sent_email.from_email
 
         html_content = sent_email.alternatives[0][0]
-        assert "upgrade" in html_content.lower() or "active" in html_content.lower()
+        assert "now on MergeCal Personal" in html_content
         assert "Abe Hanoka" in html_content
         assert "linkedin.com/in/abe101" in html_content
 

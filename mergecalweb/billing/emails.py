@@ -81,7 +81,7 @@ def upgrade_subscription_email(
     bodies = {
         User.SubscriptionTier.PERSONAL: [
             (
-                f"Your upgrade to MergeCal Personal is now active. "
+                f"You're now on MergeCal Personal. "
                 f"You can manage your calendars at your "
                 f'<a href="{account_url}">calendar dashboard</a>.'
             ),
@@ -89,7 +89,7 @@ def upgrade_subscription_email(
         ],
         User.SubscriptionTier.BUSINESS: [
             (
-                f"Your upgrade to MergeCal Business is now active. "
+                f"You're now on MergeCal Business. "
                 f"You can manage your calendars at your "
                 f'<a href="{account_url}">calendar dashboard</a>.'
             ),
