@@ -226,3 +226,17 @@ def test_filter_fills_user_id_without_overwriting_an_explicit_one(caplog):
     implicit, explicit = caplog.records[-2:]
     assert implicit.user_id == context_user
     assert explicit.user_id == explicit_user
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("debug", "environment"),
+    [(True, "local"), (False, "production")],
+)
+def test_browser_errors_say_where_they_happened(client, settings, debug, environment):
+    settings.DEBUG = debug
+    settings.INTERNAL_IPS = ["127.0.0.1"]
+
+    html = client.get(reverse("home")).content.decode()
+
+    assert f'environment: "{environment}"' in html

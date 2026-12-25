@@ -66,7 +66,8 @@
       <script>
         window.sentryOnLoad = function() {
           Sentry.init({
-            sendDefaultPii: true
+            sendDefaultPii: true,
+            environment: "{% if debug %}local{% else %}production{% endif %}"
           });
 
           Sentry.lazyLoadIntegration("feedbackIntegration")
