@@ -3,11 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-import stripe
-from djstripe.models import APIKey
 from djstripe.models import Customer
-from djstripe.models import Product
-from djstripe.models import Subscription
 
 from mergecalweb.billing.tasks import update_all_users_from_stripe_customers
 from mergecalweb.billing.tasks import update_stripe_subscription
@@ -17,30 +13,9 @@ from mergecalweb.users.tests.factories import UserFactory
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from djstripe.models import Subscription
+
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture
-def stored_subscription(
-    stripe_api_key: APIKey,
-    stripe_event: Callable[[str], dict],
-) -> Callable[..., Subscription]:
-    """Store a Stripe subscription for `user` on a product named after `tier`."""
-
-    def store(user: User, tier: User.SubscriptionTier, event_type: str) -> Subscription:
-        data = stripe_event(event_type)["data"]["object"]
-        # Objects these tests don't need; dj-stripe would fetch each from the API.
-        data["default_payment_method"] = None
-        data["latest_invoice"] = None
-        data["pending_setup_intent"] = None
-        Customer.objects.create(id=data["customer"], subscriber=user)
-        Product.objects.create(id=data["plan"]["product"], name=tier.label, active=True)
-        return Subscription.sync_from_stripe_data(
-            stripe.Subscription.construct_from(data, stripe_api_key.secret),
-            api_key=stripe_api_key.secret,
-        )
-
-    return store
 
 
 @pytest.mark.parametrize(
