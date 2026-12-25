@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from djstripe.models import PaymentMethod
 
 from mergecalweb.users.models import User
 
@@ -43,3 +44,27 @@ def test_trial_banner_counts_the_last_day(
     html = client.get(reverse("users:update")).content.decode()
 
     assert expected in html
+
+
+def test_no_trial_banner_once_a_card_is_saved_on_the_subscription(
+    client: Client,
+    stored_subscription: Callable[..., Subscription],
+    user: User,
+) -> None:
+    subscription = stored_subscription(
+        user,
+        User.SubscriptionTier.BUSINESS,
+        trial_end=in_days(5),
+    )
+    subscription.default_payment_method = PaymentMethod.objects.create(
+        id="pm_card",
+        type="card",
+        customer=subscription.customer,
+        billing_details={},
+    )
+    subscription.save()
+    client.force_login(user)
+
+    html = client.get(reverse("users:update")).content.decode()
+
+    assert "Free trial:" not in html

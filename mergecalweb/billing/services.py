@@ -25,6 +25,14 @@ def live_subscription(user: User) -> Subscription | None:
     )
 
 
+def has_card(subscription: Subscription) -> bool:
+    return bool(
+        subscription.default_payment_method_id
+        or subscription.customer.default_payment_method_id
+        or subscription.customer.default_source_id,
+    )
+
+
 def refresh_live_subscription(user: User) -> Subscription | None:
     """Copy the user's billing state from Stripe without waiting for webhooks."""
     for customer in user.djstripe_customers.all():

@@ -6,6 +6,7 @@ from typing import Any
 
 from django.utils import timezone
 
+from mergecalweb.billing.services import has_card
 from mergecalweb.billing.services import live_subscription
 
 if TYPE_CHECKING:
@@ -18,10 +19,7 @@ def trial_status(request: HttpRequest) -> dict[str, Any]:
     subscription = live_subscription(request.user)
     if not subscription:
         return {}
-    if (
-        subscription.status != "trialing"
-        or subscription.customer.default_payment_method
-    ):
+    if subscription.status != "trialing" or has_card(subscription):
         return {}
     time_left = subscription.trial_end - timezone.now()
     if time_left <= timedelta(0):
