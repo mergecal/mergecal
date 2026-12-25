@@ -1,0 +1,8 @@
+{% extends "account/signup.html" %}
+
+{% block content %}
+  <p class="alert alert-info">
+    Your 14-day free trial needs no card. After that, plans start from $2 a month. <a href="{% url 'pricing' %}" class="alert-link">See plans</a>
+  </p>
+  {{ block.super }}
+{% endblock content %}
