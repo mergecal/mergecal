@@ -157,3 +157,28 @@ def send_trial_ending_email(user: User) -> int:
         ps=ps,
         from_email="Abe <abe@mergecal.org>",
     )
+
+
+def send_trial_ended_email(user: User) -> int:
+    pricing_url = get_site_url() + reverse("pricing")
+
+    return send_email(
+        to_users=[user],
+        subject="Your MergeCal trial has ended",
+        bodies=[
+            (
+                "Your free trial is over, so your merged calendars have stopped "
+                "updating. Everything you set up is still saved."
+            ),
+            (
+                "Pick a plan and they'll start again right away. "
+                "Plans start at $2 a month: "
+                f'<a href="{pricing_url}">{pricing_url}</a>'
+            ),
+        ],
+        ps=(
+            "If MergeCal wasn't what you needed, I'd love to know why. "
+            "Just reply to this email."
+        ),
+        from_email="Abe <abe@mergecal.org>",
+    )

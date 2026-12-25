@@ -16,6 +16,7 @@ from djstripe.models import PaymentMethod
 from djstripe.models import Price
 from djstripe.models import Subscription
 
+from mergecalweb.billing.emails import send_trial_ended_email
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
 from mergecalweb.core.logging_events import LogEvent
@@ -24,6 +25,8 @@ from mergecalweb.users.models import User
 logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
+
+ONE_DAY_IN_SECONDS = 86400
 
 
 def update_user_subscription_tier(user: User, subscription: Subscription) -> None:
@@ -323,6 +326,16 @@ def handle_subscription_end(
             "webhook_type": event.type,
         },
     )
+
+    ended = event.data["object"]
+    if (
+        event.type == "customer.subscription.deleted"
+        and ended["trial_end"]
+        and abs(ended["ended_at"] - ended["trial_end"]) < ONE_DAY_IN_SECONDS
+        and not ended["cancel_at_period_end"]
+        and (ended["cancellation_details"] or {}).get("reason") != "payment_failed"
+    ):
+        send_trial_ended_email(user)
 
 
 @djstripe_receiver("invoice.created")
