@@ -45,12 +45,11 @@ def test_calendar_merger_customizations(
         include_location=True,
     )
 
-    # Source that excludes meetings and locations
+    # Source that hides locations
     SourceFactory(
         url="http://example.com/with_location.ics",
         calendar=calendar,
         name="Other Calendar",
-        exclude_keywords="meeting",
         include_title=True,
         include_description=True,
         include_location=False,
@@ -63,7 +62,8 @@ def test_calendar_merger_customizations(
     # Verify customizations are applied
     assert "[Work]: Basic Test Event" in merged_calendar
     assert "Meeting Calendar" in merged_calendar  # Source name instead of title
-    assert "Location:" not in merged_calendar  # Location excluded from third source
+    assert "Event with Location" in merged_calendar
+    assert "LOCATION:" not in merged_calendar  # Location excluded from third source
 
     url = calendar.get_calendar_file_url()
     response = client.get(url)
@@ -76,7 +76,7 @@ def test_calendar_merger_customizations(
     content = response.content.decode("utf-8")
     assert "[Work]: Basic Test Event" in content
     assert "Meeting Calendar" in content
-    assert "Location:" not in content
+    assert "LOCATION:" not in content
 
     # Verify calendar structure
     assert "BEGIN:VCALENDAR" in content
