@@ -6,6 +6,7 @@ import sentry_sdk
 import stripe
 from django.conf import settings
 from django.contrib.auth.signals import user_logged_in
+from django.db import transaction
 from django.dispatch import receiver
 from django.http import HttpRequest
 from djstripe.event_handlers import djstripe_receiver
@@ -130,7 +131,7 @@ def create_stripe_customer(
                     "trial_days": 14,
                 },
             )
-            send_welcome_email(user)
+            transaction.on_commit(lambda: send_welcome_email(user), robust=True)
 
 
 @djstripe_receiver("customer.subscription.trial_will_end")
