@@ -26,6 +26,7 @@ from django.views.generic import UpdateView
 
 from mergecalweb.calendars.cache import invalidate_calendar_cache
 from mergecalweb.calendars.forms import CalendarForm
+from mergecalweb.calendars.forms import NewCalendarForm
 from mergecalweb.calendars.forms import SourceForm
 from mergecalweb.calendars.models import Calendar
 from mergecalweb.calendars.models import Source
@@ -79,7 +80,7 @@ class UserCalendarListView(LoginRequiredMixin, ListView):
 
 class CalendarCreateView(LoginRequiredMixin, CreateView):
     model = Calendar
-    form_class = CalendarForm
+    form_class = NewCalendarForm
     template_name = "calendars/calendar_form.html"
     slug_field = "uuid"
     slug_url_kwarg = "uuid"
@@ -89,17 +90,16 @@ class CalendarCreateView(LoginRequiredMixin, CreateView):
         kwargs["user"] = self.request.user
         return kwargs
 
-    def get_initial(self):
-        initial = super().get_initial()
+    def form_valid(self, form):
         # tz_detect stores an IANA name, or a bare UTC offset when the browser
         # doesn't report one.
         detected = self.request.session.get("detected_tz")
         if detected in dict(Calendar.TIMEZONE_CHOICES):
-            initial["timezone"] = detected
-        return initial
-
-    def form_valid(self, form):
-        messages.success(self.request, "Calendar created successfully.")
+            form.instance.timezone = detected
+        messages.success(
+            self.request,
+            "Calendar created. Now add the first calendar to merge into it.",
+        )
         user = self.request.user
         calendar = form.instance
         logger.info(
@@ -117,7 +117,7 @@ class CalendarCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse("calendars:calendar_update", kwargs={"uuid": self.object.uuid})
+        return reverse("calendars:source_add", kwargs={"uuid": self.object.uuid})
 
 
 class CalendarUpdateView(LoginRequiredMixin, UpdateView):
