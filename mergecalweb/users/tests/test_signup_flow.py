@@ -28,4 +28,5 @@ def test_confirming_email_after_signup_signs_the_user_in(client):
 
     assert SESSION_KEY in client.session
     welcome = mail.outbox[-1]
-    assert "Welcome to MergeCal" in welcome.subject
+    assert welcome.subject == "Welcome to MergeCal! Here's how to start"
+    assert reverse("calendars:calendar_create") in welcome.body

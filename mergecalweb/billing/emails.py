@@ -13,30 +13,30 @@ from mergecalweb.users.models import User
 logger = logging.getLogger(__name__)
 
 
-def send_welcome_email(user: User, tier: User.SubscriptionTier) -> int:
-    """Send welcome email for new users starting trial."""
-    subject = f"Welcome to MergeCal {tier.label}!"
-
-    base_url = get_site_url()
-    account_url = base_url + reverse("calendars:calendar_list")
-
-    bodies = [
-        f"Welcome to MergeCal! Your 14-day trial of {tier.label} has started.",
-        (
-            f"Get started by visiting your "
-            f'<a href="{account_url}">calendar management page</a>. '
-            "You can add calendars from Google, Apple, Microsoft, and any iCal feed."
-        ),
-        "If you have any questions, just reply to this email.",
-    ]
-
-    ps = "I'm here to help you get the most out of MergeCal."
+def send_welcome_email(user: User) -> int:
+    create_url = get_site_url() + reverse("calendars:calendar_create")
 
     return send_email(
         to_users=[user],
-        subject=subject,
-        bodies=bodies,
-        ps=ps,
+        subject="Welcome to MergeCal! Here's how to start",
+        bodies=[
+            (
+                "Your 14-day free trial has started. It includes everything in "
+                "the Business plan, and you don't need a card."
+            ),
+            (
+                "Start by making your merged calendar, then add the calendars "
+                "you want in it: "
+                f'<a href="{create_url}">{create_url}</a>'
+            ),
+            (
+                "For each one you'll need its calendar link. Google, Outlook, "
+                "Apple, Airbnb and most other calendar apps have one."
+            ),
+        ],
+        ps=(
+            "Can't find a link? Reply and tell me which app you use, and I'll help you."
+        ),
         from_email="Abe <abe@mergecal.org>",
     )
 

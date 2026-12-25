@@ -130,7 +130,7 @@ def create_stripe_customer(
                     "trial_days": 14,
                 },
             )
-            send_welcome_email(user, User.SubscriptionTier.BUSINESS)
+            send_welcome_email(user)
 
 
 @djstripe_receiver("customer.subscription.trial_will_end")
