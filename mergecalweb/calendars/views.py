@@ -15,6 +15,7 @@ from django.shortcuts import redirect
 from django.shortcuts import render
 from django.urls import reverse
 from django.urls import reverse_lazy
+from django.utils.functional import cached_property
 from django.views import View
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
@@ -192,9 +193,9 @@ class SourceAddView(LoginRequiredMixin, CreateView):
     form_class = SourceForm
     template_name = "calendars/source_form.html"
 
-    def setup(self, request, *args, **kwargs):
-        super().setup(request, *args, **kwargs)
-        self.calendar = get_object_or_404(
+    @cached_property
+    def calendar(self):
+        return get_object_or_404(
             Calendar,
             uuid=self.kwargs["uuid"],
             owner=self.request.user,
