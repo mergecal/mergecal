@@ -96,7 +96,10 @@ class CalendarCreateView(LoginRequiredMixin, CreateView):
         detected = self.request.session.get("detected_tz")
         if detected in dict(Calendar.TIMEZONE_CHOICES):
             form.instance.timezone = detected
-        messages.success(self.request, "Calendar created successfully.")
+        messages.success(
+            self.request,
+            "Calendar created. Now add the first calendar to merge into it.",
+        )
         user = self.request.user
         calendar = form.instance
         logger.info(
@@ -114,7 +117,7 @@ class CalendarCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse("calendars:calendar_update", kwargs={"uuid": self.object.uuid})
+        return reverse("calendars:source_add", kwargs={"uuid": self.object.uuid})
 
 
 class CalendarUpdateView(LoginRequiredMixin, UpdateView):

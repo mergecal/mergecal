@@ -70,7 +70,10 @@ class TestCalendarCreate:
         assert response.url.startswith(reverse("account_login"))
         assert not Calendar.objects.exists()
 
-    def test_creates_calendar_and_redirects_to_its_page(self, client: Client) -> None:
+    def test_creates_calendar_and_goes_on_to_adding_a_source(
+        self,
+        client: Client,
+    ) -> None:
         user = UserFactory()
         login(client, user, User.SubscriptionTier.BUSINESS)
 
@@ -80,7 +83,7 @@ class TestCalendarCreate:
         assert calendar.name == "Team"
         assert response.status_code == HTTPStatus.FOUND
         assert response.url == reverse(
-            "calendars:calendar_update",
+            "calendars:source_add",
             kwargs={"uuid": calendar.uuid},
         )
 
