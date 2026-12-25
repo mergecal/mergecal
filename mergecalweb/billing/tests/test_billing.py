@@ -242,7 +242,7 @@ def test_trial_that_runs_out_emails_a_way_back(
     assert message.subject == "Your MergeCal trial has ended"
     [(html, _)] = message.alternatives
     for content in (message.body, html):
-        assert reverse("pricing") in content
+        assert f"{reverse('account_login')}?next={reverse('pricing')}" in content
 
 
 @pytest.mark.parametrize(

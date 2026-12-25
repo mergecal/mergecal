@@ -160,7 +160,10 @@ def send_trial_ending_email(user: User) -> int:
 
 
 def send_trial_ended_email(user: User) -> int:
-    pricing_url = get_site_url() + reverse("pricing")
+    # Stripe can't tell whose account a signed-out payment is for.
+    pricing_url = (
+        f"{get_site_url()}{reverse('account_login')}?next={reverse('pricing')}"
+    )
 
     return send_email(
         to_users=[user],
