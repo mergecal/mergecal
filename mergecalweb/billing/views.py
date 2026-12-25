@@ -13,6 +13,8 @@ from django.urls import reverse
 from django.views.generic import RedirectView
 from django.views.generic import TemplateView
 
+from mergecalweb.billing.services import add_card_url
+from mergecalweb.billing.services import live_subscription
 from mergecalweb.billing.services import refresh_live_subscription
 from mergecalweb.billing.signals import update_user_subscription_tier
 from mergecalweb.core.logging_events import LogEvent
@@ -90,6 +92,35 @@ class ManageBillingView(LoginRequiredMixin, RedirectView):
             return_url=return_url,
         )
         return portal_session.url
+
+
+class AddCardView(LoginRequiredMixin, RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        user = self.request.user
+        subscription = live_subscription(user)
+        if not subscription:
+            return reverse("pricing")
+
+        logger.info(
+            "User adding a card",
+            extra={
+                "event": LogEvent.PAGE_VIEW,
+                "view_type": "add-card",
+                "user_id": user.pk,
+                "email": user.email,
+                "customer_id": subscription.customer_id,
+                "subscription_status": subscription.status,
+            },
+        )
+        return add_card_url(
+            subscription,
+            back_url=self.request.build_absolute_uri(
+                reverse("calendars:calendar_list"),
+            ),
+            done_url=self.request.build_absolute_uri(
+                reverse("billing:checkout_session_success"),
+            ),
+        )
 
 
 def checkout_session_success(request: HttpRequest) -> HttpResponse:

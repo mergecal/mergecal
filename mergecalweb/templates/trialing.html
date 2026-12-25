@@ -3,13 +3,7 @@
        role="alert">
     <div class="container">
       <strong>Free trial:</strong> {{ trial_days_left }} day{{ trial_days_left|pluralize }} left.
-      <form method="post"
-            action="{% url 'billing:manage_billing' %}"
-            class="d-inline">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-link alert-link p-0 m-0 align-baseline">Attach a payment method</button>
-      </form>
-      to continue using the service.
+      <a href="{% url 'billing:add_card' %}" class="alert-link">Add a card</a> to keep your calendars running after that.
       <button type="button"
               class="btn-close"
               data-bs-dismiss="alert"

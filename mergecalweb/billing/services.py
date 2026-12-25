@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import stripe
 from djstripe.models import Customer
 from djstripe.models import Subscription
 
@@ -45,3 +46,18 @@ def refresh_live_subscription(user: User) -> Subscription | None:
         ):
             Subscription.sync_from_stripe_data(data, api_key=api_key)
     return live_subscription(user)
+
+
+def add_card_url(subscription: Subscription, *, back_url: str, done_url: str) -> str:
+    session = stripe.billing_portal.Session.create(
+        customer=subscription.customer_id,
+        return_url=back_url,
+        flow_data={
+            "type": "payment_method_update",
+            "after_completion": {
+                "type": "redirect",
+                "redirect": {"return_url": done_url},
+            },
+        },
+    )
+    return session.url

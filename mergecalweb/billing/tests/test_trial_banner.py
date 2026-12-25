@@ -44,6 +44,7 @@ def test_trial_banner_counts_the_last_day(
     html = client.get(reverse("users:update")).content.decode()
 
     assert expected in html
+    assert reverse("billing:add_card") in html
 
 
 def test_no_trial_banner_once_a_card_is_saved_on_the_subscription(
