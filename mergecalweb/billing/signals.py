@@ -20,6 +20,7 @@ from djstripe.models import Subscription
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import send_welcome_email
 from mergecalweb.billing.emails import upgrade_subscription_email
+from mergecalweb.billing.services import LIVE_STATUSES
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
 
@@ -30,7 +31,7 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 def update_user_subscription_tier(user: User, subscription: Subscription) -> None:
     new_tier = None
-    if subscription.status in ["active", "trialing"]:
+    if subscription.status in LIVE_STATUSES:
         match subscription.plan.product.name:
             case User.SubscriptionTier.PERSONAL.label:
                 new_tier = User.SubscriptionTier.PERSONAL
@@ -374,24 +375,19 @@ def handle_invoice_events(sender: Any, event: Event, **kwargs: dict[str, Any]) -
         "invoice.payment_failed",
         "invoice.payment_action_required",
     ]:
-        old_tier = user.subscription_tier
         logger.warning(
-            "Invoice payment failed, downgrading to free tier",
+            "Invoice payment failed",
             extra={
                 "event": LogEvent.INVOICE_EVENT,
                 "user_id": user.pk,
                 "email": user.email,
                 "customer_id": customer.id,
                 "invoice_id": invoice_id,
-                "old_tier": old_tier,
                 "webhook_type": event.type,
                 "amount_due": invoice.amount_due,
                 "currency": invoice.currency,
             },
         )
-        # Handle failed payment
-        user.subscription_tier = User.SubscriptionTier.FREE
-        user.save()
     else:
         # For invoice.created, invoice.finalized
         logger.info(
