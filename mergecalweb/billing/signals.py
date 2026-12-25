@@ -331,7 +331,7 @@ def handle_subscription_end(
     if (
         event.type == "customer.subscription.deleted"
         and ended["trial_end"]
-        and abs(ended["ended_at"] - ended["trial_end"]) < ONE_DAY_IN_SECONDS
+        and 0 <= ended["ended_at"] - ended["trial_end"] < ONE_DAY_IN_SECONDS
         and not ended["cancel_at_period_end"]
         and (ended["cancellation_details"] or {}).get("reason") != "payment_failed"
     ):

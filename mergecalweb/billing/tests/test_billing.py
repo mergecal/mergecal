@@ -250,10 +250,17 @@ def test_trial_that_runs_out_emails_a_way_back(
     [
         {"cancel_at_period_end": True},
         {"trial_end": 1793000000},
+        {"trial_end": 1795800659},
         {"trial_end": None},
         {"cancellation_details": {"reason": "payment_failed"}},
     ],
-    ids=["cancelled it", "paid for a while", "never had a trial", "card failed"],
+    ids=[
+        "cancelled it",
+        "paid for a while",
+        "cancelled an hour early",
+        "never had a trial",
+        "card failed",
+    ],
 )
 @pytest.mark.django_db
 def test_other_endings_do_not_send_the_trial_ended_email(
