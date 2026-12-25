@@ -17,6 +17,10 @@ if TYPE_CHECKING:
 LIVE_STATUSES = ["active", "trialing", "past_due"]
 
 
+class PlanSwitchRefusedError(Exception):
+    """Stripe won't open its confirm page for this change."""
+
+
 def plan_prices() -> QuerySet[Price]:
     return Price.objects.filter(
         active=True,
@@ -80,6 +84,40 @@ def add_card_url(subscription: Subscription, *, back_url: str, done_url: str) ->
             },
         },
     )
+    return session.url
+
+
+def switch_plan_url(
+    subscription: Subscription,
+    price: Price,
+    *,
+    back_url: str,
+    done_url: str,
+) -> str:
+    try:
+        session = stripe.billing_portal.Session.create(
+            customer=subscription.customer_id,
+            return_url=back_url,
+            flow_data={
+                "type": "subscription_update_confirm",
+                "subscription_update_confirm": {
+                    "subscription": subscription.id,
+                    "items": [
+                        {
+                            "id": subscription.items.get().id,
+                            "price": price.id,
+                            "quantity": 1,
+                        },
+                    ],
+                },
+                "after_completion": {
+                    "type": "redirect",
+                    "redirect": {"return_url": done_url},
+                },
+            },
+        )
+    except stripe.InvalidRequestError as error:
+        raise PlanSwitchRefusedError from error
     return session.url
 
 

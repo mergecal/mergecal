@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.django_db
 
 Tier = User.SubscriptionTier
+PORTAL_URL = "https://billing.stripe.com/p/session/test_portal"
 CHECKOUT_URL = "https://checkout.stripe.com/c/pay/test_checkout"
 
 
@@ -167,6 +168,59 @@ def test_user_whose_trial_ended_can_choose_any_plan(client: Client, user: User) 
     for text in ("Choose Personal", "Choose Business", "Choose Supporter"):
         assert text in html
     assert "Start free trial" not in html
+
+
+def test_switching_opens_the_confirm_page_for_that_plan(
+    client: Client,
+    http: responses.RequestsMock,
+    stored_subscription: Callable[..., Subscription],
+    stripe_state: Callable[..., None],
+    user: User,
+) -> None:
+    subscription = stored_subscription(user, Tier.PERSONAL, status="active")
+    stripe_state(subscription.customer_id, subscription.stripe_data)
+    client.force_login(user)
+    sessions = http.post(
+        "https://api.stripe.com/v1/billing_portal/sessions",
+        json={"object": "billing_portal.session", "url": PORTAL_URL},
+    )
+
+    response = client.post(
+        reverse("billing:choose_plan"),
+        {"price": f"price_{Tier.SUPPORTER.value}"},
+    )
+
+    assert response.url == PORTAL_URL
+    sent = parse_qs(sessions.calls[0].request.body)
+    flow = "flow_data[subscription_update_confirm]"
+    assert sent["flow_data[type]"] == ["subscription_update_confirm"]
+    assert sent[f"{flow}[subscription]"] == [subscription.id]
+    assert sent[f"{flow}[items][0][id]"] == [f"si_{subscription.id}"]
+    assert sent[f"{flow}[items][0][price]"] == [f"price_{Tier.SUPPORTER.value}"]
+
+
+def test_switch_that_stripe_refuses_falls_back_to_the_billing_page(
+    client: Client,
+    http: responses.RequestsMock,
+    stored_subscription: Callable[..., Subscription],
+    stripe_state: Callable[..., None],
+    user: User,
+) -> None:
+    subscription = stored_subscription(user, Tier.PERSONAL, status="active")
+    stripe_state(subscription.customer_id, subscription.stripe_data)
+    client.force_login(user)
+    http.post(
+        "https://api.stripe.com/v1/billing_portal/sessions",
+        json={"error": {"type": "invalid_request_error", "message": "Not allowed"}},
+        status=HTTPStatus.BAD_REQUEST,
+    )
+
+    response = client.post(
+        reverse("billing:choose_plan"),
+        {"price": f"price_{Tier.SUPPORTER.value}"},
+    )
+
+    assert response.url == reverse("billing:manage_billing")
 
 
 def test_choosing_a_plan_after_the_trial_opens_checkout_without_a_new_trial(

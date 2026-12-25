@@ -16,6 +16,7 @@ from django.views.generic import RedirectView
 from django.views.generic import TemplateView
 from djstripe.models import Price
 
+from mergecalweb.billing.services import PlanSwitchRefusedError
 from mergecalweb.billing.services import add_card_url
 from mergecalweb.billing.services import billing_customer
 from mergecalweb.billing.services import checkout_url
@@ -23,6 +24,7 @@ from mergecalweb.billing.services import has_card
 from mergecalweb.billing.services import live_subscription
 from mergecalweb.billing.services import plan_prices
 from mergecalweb.billing.services import refresh_live_subscription
+from mergecalweb.billing.services import switch_plan_url
 from mergecalweb.billing.signals import update_user_subscription_tier
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.core.utils import english_date
@@ -168,9 +170,32 @@ def choose_plan(request: HttpRequest) -> HttpResponse:
             "subscription_status": subscription.status if subscription else None,
         },
     )
-    if subscription:
+    if not subscription:
+        return redirect(
+            checkout_url(user, price, back_url=back_url, done_url=done_url),
+        )
+    try:
+        return redirect(
+            switch_plan_url(
+                subscription,
+                price,
+                back_url=back_url,
+                done_url=done_url,
+            ),
+        )
+    except PlanSwitchRefusedError:
+        logger.exception(
+            "Stripe refused to open a plan switch",
+            extra={
+                "event": LogEvent.BILLING_ERROR,
+                "error_type": "switch-refused",
+                "user_id": user.pk,
+                "email": user.email,
+                "subscription_id": subscription.id,
+                "plan_name": price.product.name,
+            },
+        )
         return redirect("billing:manage_billing")
-    return redirect(checkout_url(user, price, back_url=back_url, done_url=done_url))
 
 
 class ManageBillingView(LoginRequiredMixin, RedirectView):
