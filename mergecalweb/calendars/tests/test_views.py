@@ -265,6 +265,21 @@ class TestSourceAdd:
         assert "upgrade to add more sources" in response.content.decode()
         assert calendar.calendarOf.count() == 3  # noqa: PLR2004
 
+    @pytest.mark.parametrize("method", ["get", "post"])
+    def test_anonymous_user_is_sent_to_login(
+        self,
+        client: Client,
+        calendar: Calendar,
+        method: str,
+    ) -> None:
+        url = reverse("calendars:source_add", kwargs={"uuid": calendar.uuid})
+
+        response = getattr(client, method)(url)
+
+        assert response.status_code == HTTPStatus.FOUND
+        assert response.url == f"{reverse('account_login')}?next={url}"
+        assert not Source.objects.filter(calendar=calendar).exists()
+
 
 class TestSourceEdit:
     def test_owner_renames_source(
