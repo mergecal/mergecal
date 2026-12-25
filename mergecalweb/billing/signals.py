@@ -372,24 +372,19 @@ def handle_invoice_events(sender: Any, event: Event, **kwargs: dict[str, Any]) -
         "invoice.payment_failed",
         "invoice.payment_action_required",
     ]:
-        old_tier = user.subscription_tier
         logger.warning(
-            "Invoice payment failed, downgrading to free tier",
+            "Invoice payment failed",
             extra={
                 "event": LogEvent.INVOICE_EVENT,
                 "user_id": user.pk,
                 "email": user.email,
                 "customer_id": customer.id,
                 "invoice_id": invoice_id,
-                "old_tier": old_tier,
                 "webhook_type": event.type,
                 "amount_due": invoice.amount_due,
                 "currency": invoice.currency,
             },
         )
-        # Handle failed payment
-        user.subscription_tier = User.SubscriptionTier.FREE
-        user.save()
     else:
         # For invoice.created, invoice.finalized
         logger.info(

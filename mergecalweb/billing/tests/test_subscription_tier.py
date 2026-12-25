@@ -47,7 +47,7 @@ def prepare_subscription_event(
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("event_type", SUBSCRIPTION_EVENTS)
-@pytest.mark.parametrize("status", ["active", "trialing"])
+@pytest.mark.parametrize("status", ["active", "trialing", "past_due"])
 @pytest.mark.parametrize(
     "tier",
     [
@@ -80,7 +80,7 @@ def test_subscription_webhook_maps_product_to_tier(  # noqa: PLR0913, PLR0917
 @pytest.mark.parametrize("event_type", SUBSCRIPTION_EVENTS)
 @pytest.mark.parametrize(
     "status",
-    ["past_due", "unpaid", "canceled", "incomplete", "incomplete_expired"],
+    ["unpaid", "canceled", "incomplete", "incomplete_expired"],
 )
 def test_subscription_webhook_with_lapsed_status_drops_to_free(  # noqa: PLR0913, PLR0917
     http: responses.RequestsMock,
