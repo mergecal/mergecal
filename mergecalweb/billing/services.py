@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from djstripe.models import Customer
 from djstripe.models import Subscription
 
 if TYPE_CHECKING:
@@ -22,3 +23,17 @@ def live_subscription(user: User) -> Subscription | None:
         .order_by("-created")
         .first()
     )
+
+
+def refresh_live_subscription(user: User) -> Subscription | None:
+    """Copy the user's billing state from Stripe without waiting for webhooks."""
+    for customer in user.djstripe_customers.all():
+        api_key = customer.default_api_key
+        Customer.sync_from_stripe_data(customer.api_retrieve(), api_key=api_key)
+        for data in Subscription.api_list(
+            customer=customer.id,
+            status="all",
+            api_key=api_key,
+        ):
+            Subscription.sync_from_stripe_data(data, api_key=api_key)
+    return live_subscription(user)

@@ -4,18 +4,19 @@ import logging
 
 import stripe
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpRequest
 from django.http import HttpResponse
-from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import RedirectView
 from django.views.generic import TemplateView
-from djstripe.models import Session
 
+from mergecalweb.billing.services import refresh_live_subscription
 from mergecalweb.billing.signals import update_user_subscription_tier
 from mergecalweb.core.logging_events import LogEvent
+from mergecalweb.core.utils import english_date
 
 logger = logging.getLogger(__name__)
 
@@ -92,63 +93,49 @@ class ManageBillingView(LoginRequiredMixin, RedirectView):
 
 
 def checkout_session_success(request: HttpRequest) -> HttpResponse:
-    if request.htmx:
-        session_id = request.GET.get("session_id")
-
-        if not session_id:
-            return JsonResponse({"error": "No session ID provided."}, status=400)
-
-        try:
-            session: Session = Session._get_or_retrieve(session_id)  # noqa: SLF001
-        except stripe.error.StripeError as e:
-            return JsonResponse({"error": str(e)}, status=400)
-
-        if request.user.is_authenticated:
-            update_user_subscription_tier(request.user, session.subscription)
-            logger.info(
-                "Checkout session retrieved and user tier updated",
-                extra={
-                    "event": LogEvent.CHECKOUT_SESSION_RETRIEVED,
-                    "user_id": request.user.pk,
-                    "username": request.user.username,
-                    "email": request.user.email,
-                    "session_id": session_id,
-                    "customer_id": session.customer.id,
-                    "subscription_id": session.subscription.id,
-                },
-            )
-        else:
-            logger.info(
-                "Checkout session retrieved for unauthenticated user",
-                extra={
-                    "event": LogEvent.CHECKOUT_SESSION_RETRIEVED,
-                    "session_id": session_id,
-                },
-            )
-
-        context = {
-            "session": session,
-            "customer": session.customer,
-            "subscription": session.subscription,
-        }
-        return render(request, "billing/_success.html", context)
-
+    """Where Stripe sends people after they pay, add a card or switch plans."""
     user = request.user
-    if user.is_authenticated:
-        logger.info(
-            "User accessed checkout success page",
-            extra={
-                "event": LogEvent.PAGE_VIEW,
-                "view_type": "checkout-success",
-                "user_id": user.pk,
-                "username": user.username,
-                "email": user.email,
-            },
+    if not user.is_authenticated:
+        messages.success(
+            request,
+            "Thank you! Now create your account with the same email you paid with.",
+        )
+        return redirect("account_signup")
+
+    subscription = refresh_live_subscription(user)
+    logger.info(
+        "User returned from Stripe",
+        extra={
+            "event": LogEvent.PAGE_VIEW,
+            "view_type": "checkout-success",
+            "user_id": user.pk,
+            "username": user.username,
+            "email": user.email,
+            "subscription_status": subscription.status if subscription else None,
+        },
+    )
+    if not subscription:
+        messages.warning(
+            request,
+            "We couldn't find your plan yet. If you just paid, "
+            "give it a minute and refresh this page.",
+        )
+        return redirect("pricing")
+
+    update_user_subscription_tier(user, subscription)
+    plan_name = subscription.plan.product.name.removesuffix(" Tier")
+    if subscription.status == "trialing":
+        messages.success(
+            request,
+            f"Your card is saved. Your trial runs until "
+            f"{english_date(subscription.trial_end)}, "
+            "and you won't be charged before then.",
+        )
+    elif subscription.status == "past_due":
+        messages.success(
+            request,
+            "Your card is saved. We'll use it the next time we try your payment.",
         )
     else:
-        logger.info(
-            "Anonymous user accessed checkout success page",
-            extra={"event": LogEvent.PAGE_VIEW, "view_type": "checkout-success"},
-        )
-
-    return render(request, "billing/success.html")
+        messages.success(request, f"You're on MergeCal {plan_name}. Thank you!")
+    return redirect("calendars:calendar_list")

@@ -1,6 +1,7 @@
 # core/utils.py
 import logging
 import uuid
+from datetime import datetime
 from urllib.parse import urlparse
 
 from django.conf import settings
@@ -8,6 +9,11 @@ from django.contrib.sites.models import Site
 
 logger = logging.getLogger(__name__)
 CACHE_TIMEOUT = 3600  # 1 hour in seconds
+
+
+def english_date(moment: datetime) -> str:
+    """Like "January 7". Django's date formats follow the browser's language."""
+    return f"{moment:%B} {moment.day}"
 
 
 def get_site_url() -> str:

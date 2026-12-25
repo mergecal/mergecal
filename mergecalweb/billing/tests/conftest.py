@@ -20,6 +20,7 @@ from djstripe.models import WebhookEndpoint
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    import responses
     from django.http import HttpResponse
     from django.test import Client
 
@@ -97,6 +98,30 @@ def stored_subscription(
         )
 
     return store
+
+
+@pytest.fixture
+def stripe_state(
+    http: responses.RequestsMock,
+    stripe_event: Callable[[str], dict],
+) -> Callable[..., None]:
+    """Serve one customer and their subscriptions the way Stripe has them now."""
+
+    def serve(customer_id: str, *subscriptions: dict) -> None:
+        customer = stripe_event("customer.created")["data"]["object"]
+        customer["id"] = customer_id
+        http.get(f"https://api.stripe.com/v1/customers/{customer_id}", json=customer)
+        http.get(
+            "https://api.stripe.com/v1/subscriptions",
+            json={
+                "object": "list",
+                "url": "/v1/subscriptions",
+                "has_more": False,
+                "data": list(subscriptions),
+            },
+        )
+
+    return serve
 
 
 @pytest.fixture
