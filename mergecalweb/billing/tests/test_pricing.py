@@ -9,6 +9,8 @@ from django.urls import reverse
 from djstripe.models import Price
 from djstripe.models import Product
 
+from mergecalweb.calendars.tests.factories import CalendarFactory
+from mergecalweb.calendars.tests.factories import SourceFactory
 from mergecalweb.users.models import User
 
 if TYPE_CHECKING:
@@ -23,6 +25,8 @@ pytestmark = pytest.mark.django_db
 Tier = User.SubscriptionTier
 PORTAL_URL = "https://billing.stripe.com/p/session/test_portal"
 CHECKOUT_URL = "https://checkout.stripe.com/c/pay/test_checkout"
+HIDDEN_EVENTS_WARNING = "anything you've hidden will show again"
+OVER_LIMIT_WARNING = "more calendars than this plan includes"
 
 
 @pytest.fixture(autouse=True)
@@ -168,6 +172,34 @@ def test_user_whose_trial_ended_can_choose_any_plan(client: Client, user: User) 
     for text in ("Choose Personal", "Choose Business", "Choose Supporter"):
         assert text in html
     assert "Start free trial" not in html
+
+
+def test_personal_plan_warns_that_hidden_events_will_show(
+    client: Client,
+    stored_subscription: Callable[..., Subscription],
+    user: User,
+) -> None:
+    stored_subscription(user, Tier.BUSINESS, status="active")
+    source = SourceFactory(calendar=CalendarFactory(owner=user))
+    client.force_login(user)
+    assert HIDDEN_EVENTS_WARNING not in pricing_html(client)
+
+    source.exclude_keywords = "private"
+    source.save()
+
+    assert pricing_html(client).count(HIDDEN_EVENTS_WARNING) == 1
+
+
+def test_smaller_plan_warns_about_calendars_over_its_limit(
+    client: Client,
+    stored_subscription: Callable[..., Subscription],
+    user: User,
+) -> None:
+    stored_subscription(user, Tier.SUPPORTER, status="active")
+    CalendarFactory.create_batch(3, owner=user)
+    client.force_login(user)
+
+    assert pricing_html(client).count(OVER_LIMIT_WARNING) == 1
 
 
 def test_switching_opens_the_confirm_page_for_that_plan(

@@ -56,6 +56,16 @@
                 {% endfor %}
               </ul>
               <div class="mt-auto">
+                {% if offer.is_over_limits %}
+                  <p class="small text-body-secondary">
+                    You have more calendars than this plan includes. They'll keep working, but you won't be able to add more.
+                  </p>
+                {% endif %}
+                {% if offer.reveals_hidden_events %}
+                  <p class="small text-danger-emphasis">
+                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Filters and hidden details stop working on this plan, so anything you've hidden will show again.
+                  </p>
+                {% endif %}
                 {% if not user.is_authenticated %}
                   <a href="{% url 'account_signup' %}" class="btn btn-primary w-100">Start free trial</a>
                 {% elif offer.is_current and subscription.cancel_at_period_end %}

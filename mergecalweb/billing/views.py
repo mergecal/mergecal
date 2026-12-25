@@ -6,6 +6,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count
+from django.db.models import Q
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -26,6 +28,9 @@ from mergecalweb.billing.services import plan_prices
 from mergecalweb.billing.services import refresh_live_subscription
 from mergecalweb.billing.services import switch_plan_url
 from mergecalweb.billing.signals import update_user_subscription_tier
+from mergecalweb.calendars.models import Source
+from mergecalweb.core.constants import CalendarLimits
+from mergecalweb.core.constants import SourceLimits
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.core.utils import english_date
 from mergecalweb.users.models import User
@@ -44,11 +49,15 @@ class PlanOffer:
     features: list[str]
     is_current: bool
     is_current_plan_other_interval: bool
+    is_over_limits: bool
+    reveals_hidden_events: bool
 
 
 PLANS = [
     (
         User.SubscriptionTier.PERSONAL,
+        CalendarLimits.PERSONAL,
+        SourceLimits.PERSONAL,
         [
             "2 merged calendars",
             "Up to 3 calendars in each",
@@ -57,6 +66,8 @@ PLANS = [
     ),
     (
         User.SubscriptionTier.BUSINESS,
+        CalendarLimits.BUSINESS,
+        SourceLimits.BUSINESS,
         [
             "5 merged calendars",
             "Up to 5 calendars in each",
@@ -67,6 +78,8 @@ PLANS = [
     ),
     (
         User.SubscriptionTier.SUPPORTER,
+        CalendarLimits.SUPPORTER,
+        SourceLimits.SUPPORTER,
         [
             "Unlimited merged calendars",
             "Unlimited calendars in each",
@@ -86,8 +99,29 @@ class PricingView(TemplateView):
         interval = "year" if self.request.GET.get("billing") == "year" else "month"
 
         subscription = None
+        calendar_count = 0
+        most_sources = 0
+        hides_events = False
         if user.is_authenticated:
             subscription = live_subscription(user)
+            source_counts = [
+                calendar.source_count
+                for calendar in user.calendar_set.annotate(
+                    source_count=Count("calendarOf"),
+                )
+            ]
+            calendar_count = len(source_counts)
+            most_sources = max(source_counts, default=0)
+            hides_events = (
+                Source.objects.filter(calendar__owner=user)
+                .filter(
+                    Q(include_title=False)
+                    | Q(include_description=False)
+                    | Q(include_location=False)
+                    | ~Q(exclude_keywords=""),
+                )
+                .exists()
+            )
 
         prices = {
             price.product.name: price
@@ -95,7 +129,7 @@ class PricingView(TemplateView):
             if price.recurring["interval"] == interval
         }
         offers = []
-        for tier, features in PLANS:
+        for tier, calendar_limit, source_limit, features in PLANS:
             price = prices.get(tier.label)
             if not price:
                 logger.error(
@@ -120,6 +154,13 @@ class PricingView(TemplateView):
                     features=features,
                     is_current=is_current,
                     is_current_plan_other_interval=on_this_product and not is_current,
+                    is_over_limits=not on_this_product
+                    and (
+                        calendar_count > calendar_limit or most_sources > source_limit
+                    ),
+                    reveals_hidden_events=not on_this_product
+                    and hides_events
+                    and tier == User.SubscriptionTier.PERSONAL,
                 ),
             )
 
