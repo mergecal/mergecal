@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import base64
-import binascii
 from urllib.parse import parse_qs
 from urllib.parse import quote
 from urllib.parse import urlparse
@@ -60,7 +59,7 @@ def _decode_calendar_id(value: str, id_source: str) -> str:
     padded = value + "=" * (-len(value) % 4)
     try:
         decoded = base64.urlsafe_b64decode(padded).decode()
-    except (binascii.Error, UnicodeDecodeError) as err:
+    except ValueError as err:
         raise UnreadableGoogleCalendarIdError(id_source, len(value)) from err
     if "@" not in decoded:
         raise UnreadableGoogleCalendarIdError(id_source, len(value))

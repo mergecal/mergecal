@@ -80,6 +80,8 @@ def test_page_links_without_a_calendar_id_are_refused(url):
             12,
         ),
         ("https://calendar.google.com/calendar/embed?src=not-an-id", "src", 9),
+        ("https://calendar.google.com/calendar/u/0?cid=%C3%A9", "cid", 1),
+        ("https://calendar.google.com/calendar/embed?src=%C3%A9", "src", 1),
     ],
 )
 def test_page_links_with_an_id_we_cannot_read_say_where_it_was(
