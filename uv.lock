@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.13.*"
 
 [[package]]
@@ -1454,7 +1454,7 @@ requires-dist = [
     { name = "icalendar", specifier = "==7.3.3" },
     { name = "mergecal", specifier = "==0.6.2" },
     { name = "pillow", specifier = "==13.0.0" },
-    { name = "posthog", specifier = "==8.17.12" },
+    { name = "posthog", specifier = "==8.20.1" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.10" },
     { name = "python-json-logger", specifier = "==4.2.0" },
     { name = "redis", specifier = "==8.2.0" },
@@ -1618,7 +1618,7 @@ wheels = [
 
 [[package]]
 name = "posthog"
-version = "8.17.12"
+version = "8.20.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "distro" },
@@ -1626,9 +1626,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/9e/cfbcff629c37139f88aa4d096f351e69c81598c3ef16cb458b056f17c43b/posthog-8.17.12.tar.gz", hash = "sha256:c59098bcc49f52c6a45a3579001e81b95eacb46ca40cd9922b14c5e0a9aa2172", size = 605194, upload-time = "2026-12-17T19:42:57.566Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/74/cafed6cf92a885d1e607ab4a067068f815317c0cc413de988ed9811a4bd0/posthog-8.20.1.tar.gz", hash = "sha256:51ce0a671af16a80f0b99f03f86069df9b819adc5bb19dc56300162a4ff8dd37", size = 620755, upload-time = "2026-12-21T16:19:25.713Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/cb/9e56a2264cbdcdfa942a600e04f266019beec0ceee828dc273bb0e09ab8c/posthog-8.17.12-py3-none-any.whl", hash = "sha256:3a68c386ce7f11d572c26d4d8481ddf935e08f2b0e16262db4b1aa8923d3ee16", size = 689208, upload-time = "2026-12-17T19:42:55.612Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/6c/9acd927d8eab63fe52f1fa00dbc2a258d4c66e7fc4e5c5c9ed305a277350/posthog-8.20.1-py3-none-any.whl", hash = "sha256:683a0719f8d0933bf843db393a552f1466f05ff6ba60fb9b668dca15494ea0f5", size = 705365, upload-time = "2026-12-21T16:19:24.206Z" },
 ]
 
 [[package]]
