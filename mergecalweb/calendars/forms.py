@@ -198,7 +198,11 @@ class SourceForm(ModelForm):
                 css_class="d-flex flex-wrap column-gap-4",
             ),
             Field("exclude_keywords", css_class="form-control", rows=2),
-            Submit("submit", "Save", css_class="btn btn-primary"),
+            Submit(
+                "submit",
+                "Save" if self.instance.pk else "Add calendar",
+                css_class="btn btn-primary",
+            ),
         )
 
     def clean(self):

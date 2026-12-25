@@ -80,3 +80,12 @@ def test_personal_tier_is_told_once_that_customizing_needs_a_plan(client):
     page = add_source_page(client, User.SubscriptionTier.PERSONAL)
 
     assert page.count(CUSTOMIZING_NEEDS_A_PLAN) == 1
+
+
+@pytest.mark.django_db
+def test_add_page_talks_about_calendars_not_sources(client):
+    page = add_source_page(client, User.SubscriptionTier.BUSINESS)
+
+    assert "Add a calendar" in page
+    assert 'value="Add calendar"' in page
+    assert "Source Details" not in page
