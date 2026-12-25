@@ -171,10 +171,6 @@ class TestSourceForm:
 
         for field in PREMIUM_SOURCE_FIELDS:
             assert form.fields[field].disabled
-            assert (
-                form.fields[field].help_text
-                == "Available on Business and Supporter plans"
-            )
 
     @pytest.mark.parametrize("tier", PREMIUM_TIERS)
     def test_customization_fields_are_enabled_for_paid_tiers(self, tier):

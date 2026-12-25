@@ -1,0 +1,4 @@
+<h2 class="h4 mt-4 mb-3">Make it yours</h2>
+{% if not user.can_customize_sources %}
+  <p class="text-muted">Customizing comes with the Business and Supporter plans.</p>
+{% endif %}

@@ -33,23 +33,20 @@
     </nav>
     <h1 class="mb-4">
       {% if form.instance.pk %}
-        Edit
+        Edit Source
       {% else %}
-        Add
+        Add a calendar
       {% endif %}
-      Source
     </h1>
     <div class="row g-4">
       <div class="col-lg-6">
         <div class="card shadow-sm">
-          <div class="card-body">
-            <h2 class="card-title h4 mb-4">Source Details</h2>
-            {% crispy form %}
-          </div>
+          <div class="card-body">{% crispy form %}</div>
         </div>
       </div>
-      {% if not user.can_customize_sources %}
-        <div class="col-lg-6">
+      <div class="col-lg-6">
+        {% include "calendars/_find_your_link.html" %}
+        {% if not user.can_customize_sources %}
           <div class="card shadow-sm mb-4">
             <div class="card-body">
               <h2 class="card-title h4 mb-4">Premium Features</h2>
@@ -145,8 +142,8 @@
               </div>
             </div>
           </div>
-        </div>
-      {% endif %}
+        {% endif %}
+      </div>
     </div>
   </div>
 {% endblock content %}
