@@ -69,3 +69,22 @@ def test_no_trial_banner_once_a_card_is_saved_on_the_subscription(
     html = client.get(reverse("users:update")).content.decode()
 
     assert "Free trial:" not in html
+
+
+def test_banner_does_not_promise_a_card_saves_a_cancelled_trial(
+    client: Client,
+    stored_subscription: Callable[..., Subscription],
+    user: User,
+) -> None:
+    stored_subscription(
+        user,
+        User.SubscriptionTier.BUSINESS,
+        trial_end=in_days(5),
+        cancel_at_period_end=True,
+    )
+    client.force_login(user)
+
+    html = client.get(reverse("users:update")).content.decode()
+
+    assert reverse("billing:add_card") not in html
+    assert reverse("pricing") in html

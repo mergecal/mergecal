@@ -24,4 +24,8 @@ def trial_status(request: HttpRequest) -> dict[str, Any]:
     time_left = subscription.trial_end - timezone.now()
     if time_left <= timedelta(0):
         return {}
-    return {"is_trial": True, "trial_days_left": time_left.days + 1}
+    return {
+        "is_trial": True,
+        "trial_days_left": time_left.days + 1,
+        "trial_cancelled": subscription.cancel_at_period_end,
+    }

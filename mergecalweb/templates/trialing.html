@@ -3,7 +3,11 @@
        role="alert">
     <div class="container">
       <strong>Free trial:</strong> {{ trial_days_left }} day{{ trial_days_left|pluralize }} left.
-      <a href="{% url 'billing:add_card' %}" class="alert-link">Add a card</a> to keep your calendars running after that.
+      {% if trial_cancelled %}
+        After that your calendars stop updating. <a href="{% url 'pricing' %}" class="alert-link">Pick a plan</a> to keep them running.
+      {% else %}
+        <a href="{% url 'billing:add_card' %}" class="alert-link">Add a card</a> to keep your calendars running after that.
+      {% endif %}
       <button type="button"
               class="btn-close"
               data-bs-dismiss="alert"
