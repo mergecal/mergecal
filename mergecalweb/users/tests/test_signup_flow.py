@@ -12,9 +12,7 @@ def test_confirming_email_after_signup_signs_the_user_in(client):
         reverse("account_signup"),
         {
             "email": "new-user@example.com",
-            "username": "new-user",
             "password1": "a-long-test-passphrase",
-            "password2": "a-long-test-passphrase",
         },
     )
     assert SESSION_KEY not in client.session
@@ -26,3 +24,15 @@ def test_confirming_email_after_signup_signs_the_user_in(client):
     client.post(confirmation_url)
 
     assert SESSION_KEY in client.session
+
+
+@pytest.mark.django_db
+def test_signup_page_asks_for_little(client):
+    response = client.get(reverse("account_signup"))
+
+    visible = [
+        field.name
+        for field in response.context["form"].visible_fields()
+        if field.name != "phone_number"
+    ]
+    assert visible == ["email", "password1"]
