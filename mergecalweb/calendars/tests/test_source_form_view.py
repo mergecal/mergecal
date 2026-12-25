@@ -30,3 +30,11 @@ def test_add_source_skips_upsell_for_paid_tiers(client, tier):
 @pytest.mark.django_db
 def test_add_source_shows_upsell_to_personal_tier(client):
     assert UPSELL in add_source_page(client, User.SubscriptionTier.PERSONAL)
+
+
+@pytest.mark.django_db
+def test_add_source_asks_for_a_calendar_link(client):
+    page = add_source_page(client, User.SubscriptionTier.BUSINESS)
+
+    assert "Calendar link" in page
+    assert "Feed URL" not in page

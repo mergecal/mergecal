@@ -133,6 +133,11 @@ class SourceForm(ModelForm):
     class Meta:
         model = Source
         field_classes = {"url": FeedURLField}
+        labels = {"name": "Name", "url": "Calendar link"}
+        help_texts = {
+            "name": "What to call this calendar, such as Work or School.",
+            "url": "The link your calendar app gives you for sharing or subscribing.",
+        }
         fields = (
             "name",
             "url",
