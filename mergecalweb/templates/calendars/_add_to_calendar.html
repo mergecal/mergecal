@@ -99,13 +99,9 @@
                 <i class="bi bi-info-circle"></i>
                 Upgrade to Supporter tier to embed your calendar on your website.
               </small>
-              <form method="post"
-                    action="{% url 'billing:manage_billing' %}"
-                    class="mt-2">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary btn-sm">Upgrade Now</button>
-              </form>
-              <small class="text-muted mt-2">No credit card required to get started.</small>
+              <div class="mt-2">
+                <a href="{% url 'pricing' %}" class="btn btn-primary btn-sm">See plans</a>
+              </div>
             {% endif %}
           </div>
         </div>
