@@ -19,6 +19,8 @@ def trial_status(request: HttpRequest) -> dict[str, Any]:
     subscription = live_subscription(request.user)
     if not subscription:
         return {}
+    if subscription.status == "past_due":
+        return {"payment_failed": True}
     if subscription.status != "trialing" or has_card(subscription):
         return {}
     time_left = subscription.trial_end - timezone.now()

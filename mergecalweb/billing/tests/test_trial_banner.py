@@ -88,3 +88,17 @@ def test_banner_does_not_promise_a_card_saves_a_cancelled_trial(
 
     assert reverse("billing:add_card") not in html
     assert reverse("pricing") in html
+
+
+def test_banner_asks_for_a_new_card_after_a_failed_payment(
+    client: Client,
+    stored_subscription: Callable[..., Subscription],
+    user: User,
+) -> None:
+    stored_subscription(user, User.SubscriptionTier.BUSINESS, status="past_due")
+    client.force_login(user)
+
+    html = client.get(reverse("users:update")).content.decode()
+
+    assert "Your last payment didn't go through." in html
+    assert reverse("billing:add_card") in html

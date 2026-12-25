@@ -1,4 +1,11 @@
-{% if is_trial %}
+{% if payment_failed %}
+  <div class="alert alert-danger rounded-0 mb-0" role="alert">
+    <div class="container">
+      <strong>Your last payment didn't go through.</strong>
+      Your calendars still work for now. <a href="{% url 'billing:add_card' %}" class="alert-link">Update your card</a> to keep them running.
+    </div>
+  </div>
+{% elif is_trial %}
   <div class="alert alert-warning alert-dismissible fade show rounded-0 mb-0"
        role="alert">
     <div class="container">
