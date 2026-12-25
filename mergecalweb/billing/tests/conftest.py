@@ -7,17 +7,24 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+import stripe
 from django.urls import reverse
 from djstripe.enums import APIKeyType
 from djstripe.models import Account
 from djstripe.models import APIKey
+from djstripe.models import Customer
+from djstripe.models import Product
+from djstripe.models import Subscription
 from djstripe.models import WebhookEndpoint
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    import responses
     from django.http import HttpResponse
     from django.test import Client
+
+    from mergecalweb.users.models import User
 
 STRIPE_EVENTS_DIR = Path(__file__).parent / "stripe_events"
 
@@ -46,6 +53,75 @@ def stripe_api_key(db) -> APIKey:
         livemode=False,
         djstripe_owner_account=account,
     )
+
+
+@pytest.fixture
+def stored_subscription(
+    stripe_api_key: APIKey,
+    stripe_event: Callable[[str], dict],
+) -> Callable[..., Subscription]:
+    """Store a Stripe subscription for `user` on a product named after `tier`."""
+
+    def store(
+        user: User,
+        tier: User.SubscriptionTier,
+        event_type: str = "customer.subscription.created",
+        **changes: object,
+    ) -> Subscription:
+        data = stripe_event(event_type)["data"]["object"]
+        # Objects these tests don't need; dj-stripe would fetch each from the API.
+        data["default_payment_method"] = None
+        data["latest_invoice"] = None
+        data["pending_setup_intent"] = None
+        data |= changes
+        product_id = f"prod_{tier.value}"
+        price_id = f"price_{tier.value}"
+        data["plan"] |= {"id": price_id, "product": product_id}
+        for item in data["items"]["data"]:
+            item |= {"id": f"si_{data['id']}", "subscription": data["id"]}
+            item["plan"] = data["plan"]
+            item["price"] |= {"id": price_id, "product": product_id}
+        Customer.objects.get_or_create(
+            id=data["customer"],
+            defaults={
+                "subscriber": user,
+                "djstripe_owner_account": stripe_api_key.djstripe_owner_account,
+            },
+        )
+        Product.objects.get_or_create(
+            id=product_id,
+            defaults={"name": tier.label, "active": True},
+        )
+        return Subscription.sync_from_stripe_data(
+            stripe.Subscription.construct_from(data, stripe_api_key.secret),
+            api_key=stripe_api_key.secret,
+        )
+
+    return store
+
+
+@pytest.fixture
+def stripe_state(
+    http: responses.RequestsMock,
+    stripe_event: Callable[[str], dict],
+) -> Callable[..., None]:
+    """Serve one customer and their subscriptions the way Stripe has them now."""
+
+    def serve(customer_id: str, *subscriptions: dict) -> None:
+        customer = stripe_event("customer.created")["data"]["object"]
+        customer["id"] = customer_id
+        http.get(f"https://api.stripe.com/v1/customers/{customer_id}", json=customer)
+        http.get(
+            "https://api.stripe.com/v1/subscriptions",
+            json={
+                "object": "list",
+                "url": "/v1/subscriptions",
+                "has_more": False,
+                "data": list(subscriptions),
+            },
+        )
+
+    return serve
 
 
 @pytest.fixture

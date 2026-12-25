@@ -53,7 +53,7 @@ def test_paid_invoice_sets_tier_from_its_subscription(
     ["invoice.payment_failed", "invoice.payment_action_required"],
 )
 @pytest.mark.django_db
-def test_unpaid_invoice_drops_user_to_free_tier(
+def test_unpaid_invoice_keeps_user_tier_while_stripe_retries(
     event_type: str,
     http: responses.RequestsMock,
     send_stripe_webhook: Callable[[dict], HttpResponse],
@@ -73,7 +73,7 @@ def test_unpaid_invoice_drops_user_to_free_tier(
 
     assert response.status_code == HTTPStatus.OK
     user.refresh_from_db()
-    assert user.subscription_tier == User.SubscriptionTier.FREE
+    assert user.subscription_tier == User.SubscriptionTier.BUSINESS
 
 
 @pytest.mark.parametrize("event_type", ["invoice.created", "invoice.finalized"])

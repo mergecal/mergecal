@@ -1,12 +1,14 @@
 """Billing-related email notifications."""
 
 import logging
+from datetime import datetime
 
 from django.urls import reverse
 from django.utils import timezone
 
 from mergecalweb.core.emails import send_email
 from mergecalweb.core.logging_events import LogEvent
+from mergecalweb.core.utils import english_date
 from mergecalweb.core.utils import get_site_url
 from mergecalweb.users.models import User
 
@@ -79,7 +81,7 @@ def upgrade_subscription_email(
     bodies = {
         User.SubscriptionTier.PERSONAL: [
             (
-                f"Your upgrade to MergeCal Personal is now active. "
+                f"You're now on MergeCal Personal. "
                 f"You can manage your calendars at your "
                 f'<a href="{account_url}">calendar dashboard</a>.'
             ),
@@ -87,7 +89,7 @@ def upgrade_subscription_email(
         ],
         User.SubscriptionTier.BUSINESS: [
             (
-                f"Your upgrade to MergeCal Business is now active. "
+                f"You're now on MergeCal Business. "
                 f"You can manage your calendars at your "
                 f'<a href="{account_url}">calendar dashboard</a>.'
             ),
@@ -138,22 +140,53 @@ def downgrade_subscription_email(user: User) -> int:
     )
 
 
-def send_trial_ending_email(user: User) -> int:
-    """Send trial ending reminder email."""
-    subject = "Your MergeCal trial is ending soon"
-
-    bodies = [
-        "Your MergeCal trial will end in a few days.",
-        "To continue using MergeCal, please add a payment method to your account.",
-        "If you have questions, reply to this email.",
-    ]
-
-    ps = "If you need help with pricing, let me know and we can work something out."
+def send_trial_ending_email(user: User, trial_end: datetime) -> int:
+    """Ask someone on a trial without a card to add one."""
+    add_card_url = get_site_url() + reverse("billing:add_card")
+    end_date = english_date(trial_end)
 
     return send_email(
         to_users=[user],
-        subject=subject,
-        bodies=bodies,
-        ps=ps,
+        subject=f"Your MergeCal trial ends on {end_date}",
+        bodies=[
+            (
+                f"Your free trial ends on {end_date}. "
+                "After that, your merged calendars stop updating."
+            ),
+            (
+                "To keep them running, add a card here: "
+                f'<a href="{add_card_url}">{add_card_url}</a>'
+            ),
+            f"You won't be charged before {end_date}, and you can cancel any time.",
+        ],
+        ps=(
+            "Stuck on something, or is the price a problem? "
+            "Reply to this email and we can work something out."
+        ),
+        from_email="Abe <abe@mergecal.org>",
+    )
+
+
+def send_trial_ended_email(user: User) -> int:
+    pricing_url = get_site_url() + reverse("pricing")
+
+    return send_email(
+        to_users=[user],
+        subject="Your MergeCal trial has ended",
+        bodies=[
+            (
+                "Your free trial is over, so your merged calendars have stopped "
+                "updating. Everything you set up is still saved."
+            ),
+            (
+                "Pick a plan and they'll start again right away. "
+                "Plans start at $2 a month: "
+                f'<a href="{pricing_url}">{pricing_url}</a>'
+            ),
+        ],
+        ps=(
+            "If MergeCal wasn't what you needed, I'd love to know why. "
+            "Just reply to this email."
+        ),
         from_email="Abe <abe@mergecal.org>",
     )

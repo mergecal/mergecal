@@ -75,7 +75,7 @@ class TestEmailSystem:
         assert "abe@mergecal.org" in sent_email.from_email
 
         html_content = sent_email.alternatives[0][0]
-        assert "upgrade" in html_content.lower() or "active" in html_content.lower()
+        assert "now on MergeCal Personal" in html_content
         assert "Abe Hanoka" in html_content
         assert "linkedin.com/in/abe101" in html_content
 
@@ -91,11 +91,11 @@ class TestEmailSystem:
 
     def test_trial_ending_email(self, user: User):
         """Test trial ending email sends correctly."""
-        send_trial_ending_email(user)
+        send_trial_ending_email(user, dt.datetime(2027, 1, 7, tzinfo=dt.UTC))
 
         assert len(mail.outbox) == 1
         sent_email = mail.outbox[0]
-        assert "trial is ending soon" in sent_email.subject
+        assert "trial ends on January 7" in sent_email.subject
         assert user.email in sent_email.to
         assert len(sent_email.alternatives) == 1
 
@@ -186,7 +186,7 @@ def pricing_view_records(client, caplog, **headers):
     caplog.handler.addFilter(RequestContextFilter())
     with caplog.at_level("INFO", logger="mergecalweb.billing"):
         client.get(reverse("pricing"), headers=headers)
-    return [r for r in caplog.records if r.name == "mergecalweb.billing.views"]
+    return [r for r in caplog.records if getattr(r, "view_type", None) == "pricing"]
 
 
 @pytest.mark.django_db

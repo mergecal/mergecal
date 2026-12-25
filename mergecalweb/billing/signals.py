@@ -16,8 +16,12 @@ from djstripe.models import PaymentMethod
 from djstripe.models import Price
 from djstripe.models import Subscription
 
+from mergecalweb.billing.emails import send_trial_ended_email
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
+from mergecalweb.billing.services import LIVE_STATUSES
+from mergecalweb.billing.services import has_card
+from mergecalweb.billing.services import live_subscription
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
 
@@ -25,10 +29,15 @@ logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
+ONE_DAY_IN_SECONDS = 86400
+
 
 def update_user_subscription_tier(user: User, subscription: Subscription) -> None:
+    if subscription.status not in LIVE_STATUSES:
+        subscription = live_subscription(user) or subscription
+
     new_tier = None
-    if subscription.status in ["active", "trialing"]:
+    if subscription.status in LIVE_STATUSES:
         match subscription.plan.product.name:
             case User.SubscriptionTier.PERSONAL.label:
                 new_tier = User.SubscriptionTier.PERSONAL
@@ -149,6 +158,16 @@ def handle_trial_will_end(sender: Any, event: Event, **kwargs: dict[str, Any]) -
         )
         return
 
+    # Stripe also sends this event when a trial ends early, such as when someone
+    # switches plans and pays.
+    subscription = Subscription.objects.get(id=event.data["object"]["id"])
+    if (
+        subscription.status != "trialing"
+        or subscription.cancel_at_period_end
+        or has_card(subscription)
+    ):
+        return
+
     logger.info(
         "Trial ending soon, sending reminder email",
         extra={
@@ -160,7 +179,7 @@ def handle_trial_will_end(sender: Any, event: Event, **kwargs: dict[str, Any]) -
         },
     )
 
-    send_trial_ending_email(user)
+    send_trial_ending_email(user, subscription.trial_end)
 
 
 @djstripe_receiver("checkout.session.completed")
@@ -306,6 +325,11 @@ def handle_subscription_end(
         )
         return
 
+    remaining = live_subscription(user)
+    if remaining:
+        update_user_subscription_tier(user, remaining)
+        return
+
     old_tier = user.subscription_tier
     user.subscription_tier = User.SubscriptionTier.FREE
     user.save()
@@ -323,6 +347,16 @@ def handle_subscription_end(
             "webhook_type": event.type,
         },
     )
+
+    ended = event.data["object"]
+    if (
+        event.type == "customer.subscription.deleted"
+        and ended["trial_end"]
+        and abs(ended["ended_at"] - ended["trial_end"]) < ONE_DAY_IN_SECONDS
+        and not ended["cancel_at_period_end"]
+        and (ended["cancellation_details"] or {}).get("reason") != "payment_failed"
+    ):
+        send_trial_ended_email(user)
 
 
 @djstripe_receiver("invoice.created")
@@ -371,24 +405,19 @@ def handle_invoice_events(sender: Any, event: Event, **kwargs: dict[str, Any]) -
         "invoice.payment_failed",
         "invoice.payment_action_required",
     ]:
-        old_tier = user.subscription_tier
         logger.warning(
-            "Invoice payment failed, downgrading to free tier",
+            "Invoice payment failed",
             extra={
                 "event": LogEvent.INVOICE_EVENT,
                 "user_id": user.pk,
                 "email": user.email,
                 "customer_id": customer.id,
                 "invoice_id": invoice_id,
-                "old_tier": old_tier,
                 "webhook_type": event.type,
                 "amount_due": invoice.amount_due,
                 "currency": invoice.currency,
             },
         )
-        # Handle failed payment
-        user.subscription_tier = User.SubscriptionTier.FREE
-        user.save()
     else:
         # For invoice.created, invoice.finalized
         logger.info(

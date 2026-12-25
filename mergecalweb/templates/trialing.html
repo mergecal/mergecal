@@ -1,15 +1,20 @@
-{% if is_trial %}
+{% if payment_failed %}
+  <div class="alert alert-danger rounded-0 mb-0" role="alert">
+    <div class="container">
+      <strong>Your last payment didn't go through.</strong>
+      Your calendars still work for now. <a href="{% url 'billing:add_card' %}" class="alert-link">Update your card</a> to keep them running.
+    </div>
+  </div>
+{% elif is_trial %}
   <div class="alert alert-warning alert-dismissible fade show rounded-0 mb-0"
        role="alert">
     <div class="container">
       <strong>Free trial:</strong> {{ trial_days_left }} day{{ trial_days_left|pluralize }} left.
-      <form method="post"
-            action="{% url 'billing:manage_billing' %}"
-            class="d-inline">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-link alert-link p-0 m-0 align-baseline">Attach a payment method</button>
-      </form>
-      to continue using the service.
+      {% if trial_cancelled %}
+        After that your calendars stop updating. <a href="{% url 'pricing' %}" class="alert-link">Pick a plan</a> to keep them running.
+      {% else %}
+        <a href="{% url 'billing:add_card' %}" class="alert-link">Add a card</a> to keep your calendars running after that.
+      {% endif %}
       <button type="button"
               class="btn-close"
               data-bs-dismiss="alert"
