@@ -6,6 +6,7 @@ from mergecalweb.users.models import User
 from mergecalweb.users.tests.factories import UserFactory
 
 UPSELL = "Premium Features"
+CUSTOMIZING_NEEDS_A_PLAN = "Customizing comes with the Business and Supporter plans."
 
 
 def add_source_page(client, tier):
@@ -63,3 +64,19 @@ def test_a_link_that_fails_points_to_the_steps(client):
     page = client.post(url, {"name": "Work", "url": "not a link"}).content.decode()
 
     assert "That link didn't work" in page
+
+
+@pytest.mark.django_db
+def test_customizing_has_its_own_section(client):
+    page = add_source_page(client, User.SubscriptionTier.BUSINESS)
+
+    assert "Make it yours" in page
+    assert "Work: Team lunch" in page
+    assert CUSTOMIZING_NEEDS_A_PLAN not in page
+
+
+@pytest.mark.django_db
+def test_personal_tier_is_told_once_that_customizing_needs_a_plan(client):
+    page = add_source_page(client, User.SubscriptionTier.PERSONAL)
+
+    assert page.count(CUSTOMIZING_NEEDS_A_PLAN) == 1
