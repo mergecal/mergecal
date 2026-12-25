@@ -19,6 +19,7 @@ from djstripe.models import Subscription
 from mergecalweb.billing.emails import send_trial_ending_email
 from mergecalweb.billing.emails import upgrade_subscription_email
 from mergecalweb.billing.services import LIVE_STATUSES
+from mergecalweb.billing.services import has_card
 from mergecalweb.billing.services import live_subscription
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.users.models import User
@@ -152,6 +153,16 @@ def handle_trial_will_end(sender: Any, event: Event, **kwargs: dict[str, Any]) -
                 "webhook_type": event.type,
             },
         )
+        return
+
+    # Stripe also sends this event when a trial ends early, such as when someone
+    # switches plans and pays.
+    subscription = Subscription.objects.get(id=event.data["object"]["id"])
+    if (
+        subscription.status != "trialing"
+        or subscription.cancel_at_period_end
+        or has_card(subscription)
+    ):
         return
 
     logger.info(

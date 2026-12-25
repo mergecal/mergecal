@@ -166,9 +166,11 @@ def test_payment_method_attached_without_customer_is_acknowledged(
 def _trial_will_end_event(
     http: responses.RequestsMock,
     stripe_event: Callable[[str], dict],
+    **changes: object,
 ) -> dict:
     event = stripe_event("customer.subscription.trial_will_end")
     subscription = event["data"]["object"]
+    subscription |= changes
     # Objects this test doesn't need; dj-stripe would fetch each from the API.
     subscription["default_payment_method"] = None
     subscription["latest_invoice"] = None
@@ -202,6 +204,52 @@ def test_trial_will_end_webhook_emails_subscriber(
     assert len(mail.outbox) == 1
     assert mail.outbox[0].to == [user.email]
     assert mail.outbox[0].subject == "Your MergeCal trial is ending soon"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"status": "active"}, {"cancel_at_period_end": True}],
+    ids=["already paying", "cancelled"],
+)
+@pytest.mark.django_db
+def test_trial_will_end_webhook_leaves_people_who_decided_alone(
+    http: responses.RequestsMock,
+    send_stripe_webhook: Callable[[dict], HttpResponse],
+    stripe_event: Callable[[str], dict],
+    user: User,
+    changes: dict,
+) -> None:
+    event = _trial_will_end_event(http, stripe_event, **changes)
+    Customer.objects.create(id=event["data"]["object"]["customer"], subscriber=user)
+
+    send_stripe_webhook(event)
+
+    assert mail.outbox == []
+
+
+@pytest.mark.django_db
+def test_trial_will_end_webhook_leaves_people_with_a_card_alone(
+    http: responses.RequestsMock,
+    send_stripe_webhook: Callable[[dict], HttpResponse],
+    stripe_event: Callable[[str], dict],
+    user: User,
+) -> None:
+    event = _trial_will_end_event(http, stripe_event)
+    customer = Customer.objects.create(
+        id=event["data"]["object"]["customer"],
+        subscriber=user,
+    )
+    customer.default_payment_method = PaymentMethod.objects.create(
+        id="pm_card",
+        type="card",
+        customer=customer,
+        billing_details={},
+    )
+    customer.save()
+
+    send_stripe_webhook(event)
+
+    assert mail.outbox == []
 
 
 @pytest.mark.django_db
