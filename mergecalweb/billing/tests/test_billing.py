@@ -256,6 +256,72 @@ def test_trial_will_end_webhook_leaves_people_with_a_card_alone(
     assert mail.outbox == []
 
 
+def _subscription_deleted_event(
+    http: responses.RequestsMock,
+    stripe_event: Callable[[str], dict],
+    **changes: object,
+) -> dict:
+    event = stripe_event("customer.subscription.deleted")
+    subscription = event["data"]["object"]
+    # Objects this test doesn't need; dj-stripe would fetch each from the API.
+    subscription["latest_invoice"] = None
+    subscription["trial_end"] = subscription["ended_at"]
+    subscription |= changes
+    Product.objects.create(id=subscription["plan"]["product"], active=True)
+    # dj-stripe re-fetches the subscription before running MergeCal's handler.
+    http.get(
+        f"https://api.stripe.com/v1/subscriptions/{subscription['id']}",
+        json=subscription,
+    )
+    return event
+
+
+@pytest.mark.django_db
+def test_trial_that_runs_out_emails_a_way_back(
+    http: responses.RequestsMock,
+    send_stripe_webhook: Callable[[dict], HttpResponse],
+    stripe_event: Callable[[str], dict],
+    user: User,
+) -> None:
+    event = _subscription_deleted_event(http, stripe_event)
+    Customer.objects.create(id=event["data"]["object"]["customer"], subscriber=user)
+
+    send_stripe_webhook(event)
+
+    [message] = mail.outbox
+    assert message.to == [user.email]
+    assert message.subject == "Your MergeCal trial has ended"
+    [(html, _)] = message.alternatives
+    for content in (message.body, html):
+        assert reverse("pricing") in content
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"cancel_at_period_end": True},
+        {"trial_end": 1793000000},
+        {"trial_end": None},
+        {"cancellation_details": {"reason": "payment_failed"}},
+    ],
+    ids=["cancelled it", "paid for a while", "never had a trial", "card failed"],
+)
+@pytest.mark.django_db
+def test_other_endings_do_not_send_the_trial_ended_email(
+    http: responses.RequestsMock,
+    send_stripe_webhook: Callable[[dict], HttpResponse],
+    stripe_event: Callable[[str], dict],
+    user: User,
+    changes: dict,
+) -> None:
+    event = _subscription_deleted_event(http, stripe_event, **changes)
+    Customer.objects.create(id=event["data"]["object"]["customer"], subscriber=user)
+
+    send_stripe_webhook(event)
+
+    assert mail.outbox == []
+
+
 @pytest.mark.django_db
 def test_trial_will_end_webhook_for_customer_without_user_sends_nothing(
     http: responses.RequestsMock,
