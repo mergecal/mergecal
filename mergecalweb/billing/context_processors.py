@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 from typing import Any
 
@@ -22,7 +23,7 @@ def trial_status(request: HttpRequest) -> dict[str, Any]:
         or subscription.customer.default_payment_method
     ):
         return {}
-    days_left = (subscription.trial_end - timezone.now()).days
-    if days_left <= 0:
+    time_left = subscription.trial_end - timezone.now()
+    if time_left <= timedelta(0):
         return {}
-    return {"is_trial": True, "trial_days_left": days_left}
+    return {"is_trial": True, "trial_days_left": time_left.days + 1}
