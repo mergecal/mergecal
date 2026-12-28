@@ -21,21 +21,6 @@ def get_site_url() -> str:
     return f"{url_scheme}://{current_site_domain}"
 
 
-def get_stripe_dashboard_url(account_id: str = "") -> str:
-    """Generates the URL of the Stripe dashboard for the current user.
-
-    Returns:
-        str: The URL of the Stripe dashboard for the current user.
-    """
-    live_mode = settings.STRIPE_LIVE_MODE
-    if account_id == "":
-        return f"https://dashboard.stripe.com{'/test' if not live_mode else ''}"
-
-    return (
-        f"https://dashboard.stripe.com/{account_id}{'/test' if not live_mode else ''}"
-    )
-
-
 def is_local_url(url: str) -> bool:
     """
     Check if the given URL is from the current site.
