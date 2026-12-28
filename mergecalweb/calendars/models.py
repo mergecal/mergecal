@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.template.defaultfilters import pluralize
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from icalendar import Calendar as Ical
@@ -37,13 +38,29 @@ logger = logging.getLogger(__name__)
 Ical.ignore_exceptions = True
 
 TWELVE_HOURS_IN_SECONDS = 43200
-MAX_ERROR_MESSAGE_LENGTH = 200  # Maximum length for error messages shown to users
+MAX_ERROR_MESSAGE_LENGTH = 200
+WEB_PAGE_LINK_MESSAGE = (
+    "This link opens a web page, not a calendar. Look for a calendar link in your "
+    "app's sharing or subscribe settings."
+)
+UNREADABLE_LINK_MESSAGE = (
+    "We couldn't read a calendar from this link. Check that you copied all of it."
+)
 GOOGLE_CALENDAR_LINK_MESSAGE = (
     "Google Calendar didn't share this calendar's events with MergeCal. "
     'In Google Calendar, open this calendar\'s Settings, find "Integrate calendar", '
     'copy the "Secret address in iCal format" (or the "Public address in iCal '
     'format" if the calendar is public), and paste that link here.'
 )
+
+
+def describe_frequency(seconds: int) -> str:
+    count, unit = seconds, "second"
+    if seconds and seconds % 3600 == 0:
+        count, unit = seconds // 3600, "hour"
+    elif seconds and seconds % 60 == 0:
+        count, unit = seconds // 60, "minute"
+    return f"{count} {unit}{pluralize(count)}"
 
 
 def validate_ical_url(url):
@@ -88,7 +105,7 @@ def validate_ical_url(url):
         if response.lstrip().startswith("<!DOCTYPE") or response.lstrip().startswith(
             "<html",
         ):
-            msg = "The URL returned an HTML page instead of an iCalendar feed. Please check the URL and ensure it points to a calendar feed, not a web page."
+            msg = WEB_PAGE_LINK_MESSAGE
             logger.warning(
                 "iCal URL validation failed (HTML detected)",
                 extra={
@@ -138,7 +155,7 @@ def validate_ical_url(url):
         # Check if the error is about HTML content
         err_str = str(err)
         if "<!DOCTYPE" in err_str or "<html" in err_str:
-            msg = "The URL returned an HTML page instead of an iCalendar feed. Please check the URL and ensure it points to a calendar feed, not a web page."
+            msg = WEB_PAGE_LINK_MESSAGE
             logger.warning(
                 "iCal URL validation failed (HTML in error)",
                 extra={
@@ -151,11 +168,7 @@ def validate_ical_url(url):
                 },
             )
         else:
-            # Truncate error message if too long
-            if len(err_str) > MAX_ERROR_MESSAGE_LENGTH:
-                msg = f"Enter a valid iCalendar feed. Details: {err_str[:MAX_ERROR_MESSAGE_LENGTH]}..."
-            else:
-                msg = f"Enter a valid iCalendar feed. Details: {err}"
+            msg = UNREADABLE_LINK_MESSAGE
             logger.exception(
                 "iCal URL validation failed (invalid format)",
                 extra={
@@ -295,12 +308,8 @@ class Calendar(TimeStampedModel):
         logger.debug("Calendar validation successful: name=%s", self.name)
 
     @property
-    def update_frequency_hours(self):
-        return self.update_frequency_seconds // 3600
-
-    @update_frequency_hours.setter
-    def update_frequency_hours(self, hours):
-        self.update_frequency_seconds = hours * 3600
+    def update_frequency_label(self) -> str:
+        return describe_frequency(self.update_frequency_seconds)
 
     @property
     def effective_update_frequency(self):

@@ -244,7 +244,19 @@ class TestSourceForm:
         form = SourceForm(data=source_data(), calendar=calendar)
 
         assert not form.is_valid()
-        assert "HTML page instead of an iCalendar feed" in form.errors["url"][0]
+        assert "opens a web page, not a calendar" in form.errors["url"][0]
+
+    def test_file_that_is_not_a_calendar_is_rejected_in_plain_words(
+        self,
+        calendar,
+        http,
+    ):
+        http.get(FEED_URL, body="name,date\nLunch,Monday")
+
+        form = SourceForm(data=source_data(), calendar=calendar)
+
+        assert "couldn't read a calendar from this link" in form.errors["url"][0]
+        assert "name,date" not in form.errors["url"][0]
 
     def test_unreachable_feed_is_rejected(self, calendar, http):
         http.get(FEED_URL, status=404)
