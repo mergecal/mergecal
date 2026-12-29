@@ -32,6 +32,9 @@ from mergecalweb.calendars.forms import SourceForm
 from mergecalweb.calendars.models import Calendar
 from mergecalweb.calendars.models import Source
 from mergecalweb.calendars.services.calendar_merger_service import CalendarMergerService
+from mergecalweb.calendars.services.deleted_calendar import (
+    build_deleted_calendar_notice,
+)
 from mergecalweb.core.logging_events import LogEvent
 from mergecalweb.core.utils import get_site_url
 
@@ -329,10 +332,22 @@ class CalendarFileView(View):
         ip_address = request.META.get("REMOTE_ADDR", "Unknown")
         referer = request.headers.get("referer", "Unknown")
 
-        calendar = get_object_or_404(
-            Calendar.objects.select_related("owner"),
-            uuid=uuid,
-        )
+        calendar = Calendar.objects.select_related("owner").filter(uuid=uuid).first()
+        if calendar is None:
+            logger.info(
+                "Deleted calendar notice served",
+                extra={
+                    "event": LogEvent.CALENDAR_FILE_DELETED,
+                    "calendar_uuid": uuid,
+                    "user_agent": user_agent[:100],
+                },
+            )
+            response = HttpResponse(
+                build_deleted_calendar_notice(uuid),
+                content_type="text/calendar",
+            )
+            response["Access-Control-Allow-Origin"] = "*"
+            return response
 
         # Capture the embed URL if provided
         embed_url = request.GET.get("embed_url")
