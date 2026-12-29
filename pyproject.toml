@@ -58,7 +58,7 @@ dev = [
     "responses==0.26.3",
     "sphinx==9.2.0",
     "sphinx-autobuild==2025.8.25",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "coverage==7.18.0",
     "djlint==1.36.4",
     "pre-commit==4.7.0",
