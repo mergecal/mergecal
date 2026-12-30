@@ -2,6 +2,7 @@ import logging
 import time
 from uuid import UUID
 
+import posthog
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
@@ -341,6 +342,10 @@ class CalendarFileView(View):
                     "calendar_uuid": uuid,
                     "user_agent": user_agent[:100],
                 },
+            )
+            posthog.capture(
+                "deleted_calendar_fetched",
+                properties={"calendar_uuid": str(uuid), "user_agent": user_agent},
             )
             response = HttpResponse(
                 build_deleted_calendar_notice(uuid),

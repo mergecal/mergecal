@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 from datetime import UTC
 from datetime import date
@@ -9,6 +10,7 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+import posthog
 import pytest
 import time_machine
 from django.core.cache import cache
@@ -195,6 +197,39 @@ def test_deleted_calendar_feed_is_logged_without_an_error(
     assert record.levelno == logging.INFO
     assert record.__dict__["calendar_uuid"] == uuid
     assert all(record.levelno <= logging.INFO for record in caplog.records)
+
+
+@pytest.mark.django_db
+def test_deleted_calendar_fetch_is_sent_to_posthog(
+    client: Client,
+    http: responses.RequestsMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        posthog,
+        "default_client",
+        posthog.Posthog(
+            "phc_test",
+            host="https://posthog.example.test",
+            sync_mode=True,
+        ),
+    )
+    http.post(
+        "https://posthog.example.test/i/v1/analytics/events",
+        json={"results": {}},
+    )
+    uuid = uuid4()
+
+    client.get(
+        reverse("calendars:calendar_file_ics", args=[uuid]),
+        headers={"User-Agent": "ExampleCalendar/1.0"},
+    )
+
+    [call] = http.calls
+    [event] = json.loads(str(call.request.body))["batch"]
+    assert event["event"] == "deleted_calendar_fetched"
+    assert event["properties"]["calendar_uuid"] == str(uuid)
+    assert event["properties"]["user_agent"] == "ExampleCalendar/1.0"
 
 
 @pytest.mark.django_db
