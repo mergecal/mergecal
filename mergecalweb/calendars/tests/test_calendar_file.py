@@ -121,3 +121,24 @@ def test_calendar_file_can_be_fetched_from_any_browser_origin(client: Client) ->
 
     assert response.status_code == HTTPStatus.OK
     assert response["Access-Control-Allow-Origin"] == "*"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "path",
+    [
+        "not-a-uuid.ics",
+        "not-a-uuid.ical",
+        "not-a-uuid/calendar/",
+        "iframe/not-a-uuid/",
+        "00000000-0000-4000-8000-000000000000/calendar/",
+        "iframe/00000000-0000-4000-8000-000000000000/",
+    ],
+)
+def test_malformed_ids_and_missing_pages_are_not_found(
+    client: Client,
+    path: str,
+) -> None:
+    response = client.get(f"/calendars/{path}")
+
+    assert response.status_code == HTTPStatus.NOT_FOUND

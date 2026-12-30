@@ -1,5 +1,6 @@
 import logging
 import time
+from uuid import UUID
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -425,7 +426,7 @@ def calendar_refresh(request, uuid):
     return redirect("calendars:calendar_view", uuid=uuid)
 
 
-def calendar_view(request: HttpRequest, uuid: str) -> HttpResponse:
+def calendar_view(request: HttpRequest, uuid: UUID) -> HttpResponse:
     try:
         calendar = Calendar.objects.get(uuid=uuid)
     except Calendar.DoesNotExist:
@@ -465,7 +466,7 @@ def calendar_view(request: HttpRequest, uuid: str) -> HttpResponse:
 
 
 @xframe_options_exempt
-def calendar_iframe(request: HttpRequest, uuid: str) -> HttpResponse:
+def calendar_iframe(request: HttpRequest, uuid: UUID) -> HttpResponse:
     calendar = get_object_or_404(Calendar, uuid=uuid)
     referer = request.headers.get("referer")
 
