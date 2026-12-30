@@ -77,6 +77,7 @@ class LogEvent:
     CALENDAR_FILE_ACCESS = "calendar-file-access"
     CALENDAR_FILE_SUCCESS = "calendar-file-success"
     CALENDAR_FILE_ERROR = "calendar-file-error"
+    CALENDAR_FILE_DELETED = "calendar-file-deleted"
 
     # Calendar Fetching (external source fetching - use with "status" parameter)
     # Use with "status": "cache-hit"/"cache-miss"/"success"/"failed"/

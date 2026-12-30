@@ -27,8 +27,8 @@ urlpatterns = [
     ),
     path("source/<int:pk>/delete/", source_delete, name="source_delete"),
     path("<uuid:uuid>/refresh/", calendar_refresh, name="calendar_refresh"),
-    path("<uuid>.ical", CalendarFileView.as_view(), name="calendar_file"),
-    path("<uuid>.ics", CalendarFileView.as_view(), name="calendar_file_ics"),
-    path("<uuid>/calendar/", calendar_view, name="calendar_view"),
-    path("iframe/<uuid>/", calendar_iframe, name="calendar_iframe"),
+    path("<uuid:uuid>.ical", CalendarFileView.as_view(), name="calendar_file"),
+    path("<uuid:uuid>.ics", CalendarFileView.as_view(), name="calendar_file_ics"),
+    path("<uuid:uuid>/calendar/", calendar_view, name="calendar_view"),
+    path("iframe/<uuid:uuid>/", calendar_iframe, name="calendar_iframe"),
 ]
